@@ -90,3 +90,11 @@ main>section.card .btn{display:inline-flex;width:auto}
 .azsub{margin:2px 0 4px 10px;border-left:2px solid var(--line);padding-left:8px}
 .azsub li{padding:2px 0;font-size:14px}
 .az a{text-decoration:none}.az a:hover{text-decoration:underline}
+
+.zgl{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.zgl summary{cursor:pointer;font-weight:600;color:var(--g2);padding:6px 0}
+.zgl textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;margin-bottom:10px;resize:vertical}
+.zgl .btn{width:100%}
+.polec p{margin:0 0 12px}
+.acts.wrap{flex-wrap:wrap}.acts.wrap .btn{flex:1 1 40%}
+.foot a{color:var(--g2)}

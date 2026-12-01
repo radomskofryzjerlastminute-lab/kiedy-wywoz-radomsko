@@ -190,6 +190,11 @@
       h += "</div>";
     }
 
+    // koniec harmonogramu gminy – uprzedzamy
+    var last = "";
+    Object.keys(fr).forEach(function (f) { fr[f].forEach(function (d) { if (d > last) last = d; }); });
+    if (days.length && last && diff(t, last) <= 45) h += '<p class="muted small center">Harmonogram ' + esc(GM.n) + " obejmuje terminy do " + longDate(last) + ". Nowe terminy dodamy, gdy gmina je opublikuje – aplikacja pobierze je sama.</p>";
+
     // kafelki rodzajów
     h += '<div class="tiles">';
     FR.forEach(function (f) {
@@ -239,7 +244,22 @@
     h += "</ul>";
     if (days.length > 6) h += '<button type="button" class="btn ghost wide" id="allBtn">' + (showAll ? "Pokaż mniej" : "Pokaż wszystkie terminy (" + days.length + ")") + "</button>";
     h += '<p class="muted small">Źródło: <a target="_blank" rel="noopener" href="' + esc(GM.zrodlo) + '">harmonogram ' + esc(GM.firma) + " / " + esc(GM.n) + "</a>. Pytania o odbiór: " + esc(GM.firma) + ", tel. <a href=\"" + telHref(GM.tel) + '">' + esc(GM.tel) + "</a>.</p>";
+    if (CFG.zglosMail) h += '<details class="zgl"><summary>✉️ Coś się nie zgadza? Zgłoś błąd</summary>' +
+      '<label class="lbl" for="zglTxt">Co jest nie tak?</label>' +
+      '<textarea id="zglTxt" rows="3" placeholder="np. 14 grudnia nie przyjechali po segregowane"></textarea>' +
+      '<button type="button" class="btn" id="zglBtn">Wyślij zgłoszenie</button>' +
+      '<p class="muted small">Otworzy się e-mail z uzupełnioną gminą i adresem – wystarczy wysłać. Sprawdzimy i poprawimy terminy dla wszystkich.</p></details>';
     h += "</div>";
+
+    // zachęta do polecenia
+    h += '<div class="card polec"><h2 class="h2">Poleć sąsiadom 👋</h2>' +
+      '<p>Znasz kogoś, kto zapomina o wywozie? Wyślij mu link – rodzinie, sąsiadom albo na grupę osiedla czy wsi. Strona jest darmowa i działa w całym powiecie.</p>' +
+      '<div class="acts wrap">' +
+      '<button type="button" class="btn" id="polecBtn">📤 Wyślij znajomym</button>' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(polecTxt()) + '">WhatsApp</a>' +
+      '<a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(homeUrl()) + '">Facebook</a>' +
+      '<a class="btn ghost" href="sms:?&body=' + encodeURIComponent(polecTxt()) + '">SMS</a>' +
+      "</div></div>";
 
     box.innerHTML = h; box.hidden = false;
     if (KAWA) { var lastCard = box.lastElementChild; box.insertBefore(KAWA, lastCard); KAWA.hidden = false; }
@@ -256,6 +276,8 @@
       if (ib && !nSel2) ib.disabled = true;
     }
     var sb = $("shareBtn"); if (sb) sb.onclick = share;
+    var pb = $("polecBtn"); if (pb) pb.onclick = polec;
+    var zb = $("zglBtn"); if (zb) zb.onclick = function () { zglos($("zglTxt").value); };
     var ab = $("allBtn"); if (ab) ab.onclick = function () { showAll = !showAll; render(); };
   }
   function chip(f) {
@@ -313,6 +335,25 @@
     if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
     try { navigator.clipboard.writeText(url).then(function () { toast("Link skopiowany"); }, function () { prompt("Skopiuj link:", url); }); } catch (e) { prompt("Skopiuj link:", url); }
   }
+  function homeUrl() { return location.origin + location.pathname.replace(/[^/]*$/, ""); }
+  function polecTxt() { return "Sprawdź, kiedy wywóz śmieci pod Twoim domem – Radomsko i okolice, z przypomnieniem w telefonie: " + homeUrl(); }
+  function polec() {
+    if (navigator.share) { navigator.share({ title: "Kiedy wywóz? Radomsko i okolice", text: polecTxt().replace(": " + homeUrl(), ":"), url: homeUrl() }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(polecTxt()).then(function () { toast("Skopiowano – wklej znajomym"); }, function () { prompt("Skopiuj i wyślij:", polecTxt()); }); } catch (e) { prompt("Skopiuj i wyślij:", polecTxt()); }
+  }
+  function zglos(opis) {
+    var lines = [
+      "Opis: " + (opis || "").trim(),
+      "",
+      "Gmina: " + (GM ? GM.n : "-"),
+      "Ulica / miejscowość: " + (cur ? cur.n : "-"),
+      "Numer domu: " + ($("numer").value.trim() || "-"),
+      "Sprawdzono: " + new Date().toLocaleString("pl-PL"),
+      "Dane z dnia: " + (DATA.akt || "-"),
+      "Link: " + (cur ? shareUrl() : homeUrl())
+    ];
+    location.href = "mailto:" + CFG.zglosMail + "?subject=" + encodeURIComponent("Kiedy wywóz – zgłoszenie: " + (cur ? cur.n : (GM ? GM.n : ""))) + "&body=" + encodeURIComponent(lines.join("\n"));
+  }
   function toast(t) {
     var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d);
     setTimeout(function () { d.remove(); }, 2200);
@@ -351,6 +392,8 @@
     }
     if (CFG.kontakt) $("kontakt").innerHTML = 'Kontakt z autorem: <a href="mailto:' + esc(CFG.kontakt) + '">' + esc(CFG.kontakt) + "</a>";
     $("rok").textContent = DATA.rok;
+    showAkt();
+    if (CFG.zglosMail) { var zf = $("zglFoot"); zf.hidden = false; zf.querySelector("a").onclick = function (e) { e.preventDefault(); zglos(""); }; }
 
     var sel = $("gmina");
     sel.innerHTML = DATA.gminy.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.n) + "</option>"; }).join("") +
@@ -390,6 +433,30 @@
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 10)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  // ---- automatyczna aktualizacja terminów ----
+  // Przy każdym powrocie do aplikacji (najczęściej co 3 godziny) pobieramy świeży plik z terminami.
+  // Jeśli na serwerze są nowe dane, podmieniamy je bez przeładowania strony.
+  function showAkt() {
+    if (!DATA.akt) return;
+    var p = DATA.akt.split("-");
+    $("akt").textContent = " Terminy zaktualizowane " + (+p[2]) + "." + p[1] + "." + p[0] + ".";
+  }
+  var lastCheck = Date.now();
+  function checkNew(force) {
+    if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
+    lastCheck = Date.now();
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 11), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.akt || d.akt === DATA.akt) return;
+      DATA = d; showAkt(); $("rok").textContent = DATA.rok;
+      var nm = cur && cur.n, nr = $("numer").value;
+      setGmina(GM.id, true);
+      if (nm) { var s = findPlace(nm); if (s) { $("numer").value = nr; choose(s); } }
+      toast("Pobrano nowe terminy wywozu");
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
+  setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
+
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 11), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();

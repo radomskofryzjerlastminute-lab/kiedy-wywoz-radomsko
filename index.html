@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -103,6 +103,11 @@
     <h3>Wąski wjazd</h3>
     <p>Adresy z utrudnionym dojazdem mają osobne terminy. W gminach wpisz numer domu – jeśli jest na liście, pokażemy jego terminy.
     W Radomsku na razie pokazujemy ostrzeżenie i link do PDF.</p>
+    <h3>Czy terminy same się aktualizują?</h3>
+    <p>Tak. Gdy gmina opublikuje zmiany albo harmonogram na nowy rok, wprowadzamy je na stronę, a aplikacja pobiera je sama przy kolejnym otwarciu – nie trzeba nic instalować ponownie.
+    Jeśli dodałeś terminy do kalendarza, po zmianie harmonogramu dodaj kalendarz jeszcze raz.</p>
+    <h3>Znalazłem błąd</h3>
+    <p>Pod terminami jest przycisk <b>„Coś się nie zgadza? Zgłoś błąd”</b> – opisz, co się nie zgadza, a e-mail uzupełni się sam (gmina, adres, data).</p>
     <h3>Prywatność</h3>
     <p>Wybrana ulica zapisuje się tylko w Twoim telefonie (pamięć przeglądarki). Nie zbieramy danych osobowych, nie ma kont ani reklam.</p>
   </details>
@@ -110,12 +115,13 @@
 
 <footer class="foot">
   <p>Strona prywatna, niezwiązana z urzędami gmin ani firmami odbierającymi odpady.
-  Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.</p>
+  Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.<span id="akt"></span></p>
+  <p id="zglFoot" hidden><a href="#">✉️ Zgłoś błąd w terminach albo brak ulicy</a></p>
   <p id="kontakt"></p>
 </footer>
 
-<script src="config.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="app.js?v=11"></script>
 <script>
 if ("serviceWorker" in navigator) {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {}); });
