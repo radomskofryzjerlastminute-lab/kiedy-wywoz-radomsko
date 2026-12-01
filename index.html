@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -62,7 +62,7 @@
     <img id="kawaQr" class="kqr" alt="Kod QR do BuyCoffee" width="112" height="112" hidden>
     <div class="ctext">
       <h2>Przydaje się? Postaw kawę ☕</h2>
-      <p>Strona jest darmowa i bez reklam. Kawa pomaga dodawać kolejne gminy.</p>
+      <p>Strona jest darmowa i bez reklam. Kawa pomaga co roku aktualizować harmonogramy.</p>
       <a id="kawaBtn" class="btn gold" target="_blank" rel="noopener" href="#">Postaw kawę ↗</a>
       <small id="kawaNazwa"></small>
     </div>
@@ -103,8 +103,8 @@
   <p id="kontakt"></p>
 </footer>
 
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script>
 if ("serviceWorker" in navigator) {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {}); });

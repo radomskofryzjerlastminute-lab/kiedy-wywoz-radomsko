@@ -347,7 +347,7 @@
     if (CFG.kawaUrl) {
       KAWA = $("kawa"); KAWA.hidden = false; $("kawaBtn").href = CFG.kawaUrl;
       if (CFG.kawaQr) { $("kawaQr").src = CFG.kawaQr; $("kawaQr").hidden = false; }
-      if (CFG.kawaNazwa) $("kawaNazwa").textContent = "Na BuyCoffee: „" + CFG.kawaNazwa + "”. Kod QR zeskanujesz aparatem telefonu.";
+      if (CFG.kawaNazwa) $("kawaNazwa").textContent = "buycoffee.to/" + CFG.kawaNazwa + " · płatność BLIK-iem lub kartą";
     }
     if (CFG.kontakt) $("kontakt").innerHTML = 'Kontakt z autorem: <a href="mailto:' + esc(CFG.kontakt) + '">' + esc(CFG.kontakt) + "</a>";
     $("rok").textContent = DATA.rok;
@@ -390,6 +390,6 @@
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 5)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 6)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
