@@ -253,7 +253,7 @@
 
     // zachęta do polecenia
     h += '<div class="card polec"><h2 class="h2">Poleć sąsiadom 👋</h2>' +
-      '<p>Znasz kogoś, kto zapomina o wywozie? Wyślij mu link – rodzinie, sąsiadom albo na grupę osiedla czy wsi. Strona jest darmowa i działa w całym powiecie.</p>' +
+      '<p>Znasz kogoś, kto zapomina o wywozie? Wyślij mu link – rodzinie, sąsiadom albo na grupę osiedla czy wsi. Strona jest darmowa i działa w Radomsku i okolicznych gminach.</p>' +
       '<div class="acts wrap">' +
       '<button type="button" class="btn" id="polecBtn">📤 Wyślij znajomym</button>' +
       '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(polecTxt()) + '">WhatsApp</a>' +
@@ -438,14 +438,14 @@
   // Jeśli na serwerze są nowe dane, podmieniamy je bez przeładowania strony.
   function showAkt() {
     if (!DATA.akt) return;
-    var p = DATA.akt.split("-");
+    var p = DATA.akt.slice(0, 10).split("-");
     $("akt").textContent = " Terminy zaktualizowane " + (+p[2]) + "." + p[1] + "." + p[0] + ".";
   }
   var lastCheck = Date.now();
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 11), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 12), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
       DATA = d; showAkt(); $("rok").textContent = DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
@@ -457,6 +457,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 11), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 12), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
