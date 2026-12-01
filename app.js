@@ -397,13 +397,29 @@
   }
   function share() {
     var url = shareUrl(), title = "Wywóz śmieci – " + cur.n;
-    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+    if (navigator.share) { shareNice(title, "Terminy wywozu śmieci – " + cur.n + ":", url); return; }
     try { navigator.clipboard.writeText(url).then(function () { toast("Link skopiowany"); }, function () { prompt("Skopiuj link:", url); }); } catch (e) { prompt("Skopiuj link:", url); }
   }
   function homeUrl() { return location.origin + location.pathname.replace(/[^/]*$/, ""); }
   function polecTxt() { return "Sprawdź, kiedy wywóz śmieci pod Twoim domem – Radomsko i okolice, z przypomnieniem w telefonie: " + homeUrl(); }
+  // Udostępnianie z grafiką (jak na naklejce): telefon dołącza obrazek, jeśli to potrafi; jeśli nie – sam link
+  // (link i tak pokazuje tę grafikę jako podgląd na Facebooku i WhatsAppie).
+  var OG_FILE = null;
+  function ogFile() {
+    if (OG_FILE) return Promise.resolve(OG_FILE);
+    return fetch("og-image.png").then(function (r) { return r.blob(); }).then(function (b) {
+      OG_FILE = new File([b], "kiedy-wywoz.png", { type: "image/png" }); return OG_FILE;
+    });
+  }
+  function shareNice(title, text, url) {
+    var plain = function () { return navigator.share({ title: title, text: text, url: url }); };
+    return ogFile().then(function (f) {
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ title: title, text: text + " " + url, files: [f] });
+      return plain();
+    }, plain).catch(function (e) { if (e && e.name !== "AbortError") return plain().catch(function () {}); });
+  }
   function polec() {
-    if (navigator.share) { navigator.share({ title: "Kiedy wywóz? Radomsko i okolice", text: polecTxt().replace(": " + homeUrl(), ":"), url: homeUrl() }).catch(function () {}); return; }
+    if (navigator.share) { shareNice("Kiedy wywóz? Radomsko i okolice", polecTxt().replace(": " + homeUrl(), ":"), homeUrl()); return; }
     try { navigator.clipboard.writeText(polecTxt()).then(function () { toast("Skopiowano – wklej znajomym"); }, function () { prompt("Skopiuj i wyślij:", polecTxt()); }); } catch (e) { prompt("Skopiuj i wyślij:", polecTxt()); }
   }
   function zglos(opis) {
@@ -525,7 +541,7 @@
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 14), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 15), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
       DATA = d; showAkt(); $("rok").textContent = DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
@@ -538,6 +554,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 14), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 15), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
