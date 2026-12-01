@@ -61,12 +61,18 @@ input[type=text]:focus{border-color:var(--g2)}
 .days li.mh{font-weight:700;color:var(--g);padding-top:14px;border-top:0}
 .dd{width:42px;flex:none;text-align:center;line-height:1.1}
 .dd b{display:block;font-size:20px}.dd small{color:var(--mut);font-size:12px}
-.coffee{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#fffbeb,#fff7ed)}
-.cup{width:48px;height:48px;border-radius:12px;background:#fde68a;display:grid;place-items:center;font-size:24px;flex:none}
-.ctext{flex:1 1 260px}.ctext h2{margin:0 0 4px;font-size:18px}.ctext p{margin:0;color:#57534e;font-size:14px}
-.cbtn{flex:1 1 180px;text-align:center}.cbtn small{display:block;color:var(--mut);margin-top:6px;font-size:12px}
 .help summary{font-weight:700;cursor:pointer;font-size:16px}
 .help h3{font-size:15px;margin:16px 0 4px}.help p{margin:0;font-size:15px}
 .foot{max-width:720px;margin:0 auto;padding:4px 16px 32px;color:var(--mut);font-size:13px;text-align:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:9}
 [hidden]{display:none!important}
+.coffee{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#fffbeb,#fff7ed);border:1px solid #fde68a}
+.kqr{width:112px;height:112px;flex:none;border-radius:10px;background:#fff;padding:4px}
+.ctext{flex:1;min-width:0}.ctext h2{margin:0 0 4px;font-size:17px}.ctext p{margin:0 0 10px;color:#57534e;font-size:14px}
+.ctext .btn{display:inline-flex;width:auto;min-height:44px;padding:10px 16px}.ctext small{display:block;color:var(--mut);margin-top:6px;font-size:12px}
+.rem{background:#fff;border-radius:14px;padding:4px 14px;margin:0 0 8px;border:1px solid var(--line)}
+.rem summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--g)}
+.rem label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.rem select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;margin:4px 0 8px}
+.rem input[type=checkbox]{width:20px;height:20px;accent-color:var(--g)}
+.rem .lbl{margin-top:6px}

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -59,16 +59,15 @@
   <section id="wynik" hidden></section>
 
   <section class="card coffee" id="kawa" hidden>
-    <div class="cup" aria-hidden="true">☕</div>
+    <img id="kawaQr" class="kqr" alt="Kod QR do BuyCoffee" width="112" height="112" hidden>
     <div class="ctext">
-      <h2>Przydaje się? Postaw kawę.</h2>
-      <p>Stronę robię po godzinach, za darmo i bez reklam. Jeśli chcesz wesprzeć jej rozwój (np. okoliczne gminy), możesz dorzucić kawę.</p>
-    </div>
-    <div class="cbtn">
+      <h2>Przydaje się? Postaw kawę ☕</h2>
+      <p>Strona jest darmowa i bez reklam. Kawa pomaga dodawać kolejne gminy.</p>
       <a id="kawaBtn" class="btn gold" target="_blank" rel="noopener" href="#">Postaw kawę ↗</a>
       <small id="kawaNazwa"></small>
     </div>
   </section>
+
 
   <details class="card help">
     <summary>Pomoc – jak to działa?</summary>
@@ -78,8 +77,9 @@
     <h3>Mojej gminy nie ma</h3>
     <p>Kolejne gminy powiatu dodajemy po kolei – są na liście jako „wkrótce”.</p>
     <h3>Jak dostać przypomnienie?</h3>
-    <p>Wybierz ulicę i naciśnij <b>„Dodaj do kalendarza”</b>. Telefon zapisze wszystkie terminy do końca roku
-    i przypomni o nich wieczorem dzień wcześniej, o 19:00.</p>
+    <p>Wybierz ulicę i naciśnij <b>„Dodaj do kalendarza”</b>. Telefon zapisze wszystkie terminy do końca roku z przypomnieniem.
+    W <b>„Ustaw przypomnienie”</b> wybierzesz godzinę (np. dzień wcześniej o 20:00 albo rano w dniu wywozu) i rodzaje odpadów.
+    Po zmianie ustawień usuń z kalendarza stare wpisy i dodaj kalendarz ponownie.</p>
     <h3>Do której wystawić?</h3>
     <p>Pojemniki i zawiązane worki wystaw przed posesję w dniu wywozu – w Radomsku i większości gmin <b>do 6:00</b> (godzinę dla Twojej gminy pokazujemy przy terminie). Worki na wymianę kierowca zostawia przy odbiorze.</p>
     <h3>Gabaryty, elektrośmieci, opony</h3>
@@ -102,8 +102,8 @@
   <p id="kontakt"></p>
 </footer>
 
-<script src="config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 <script>
 if ("serviceWorker" in navigator) {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {}); });

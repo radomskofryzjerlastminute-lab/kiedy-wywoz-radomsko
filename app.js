@@ -19,7 +19,31 @@
   var DNI_K = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
 
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false;
+  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false, KAWA = null, remOpen = false;
+  // Przypomnienia w kalendarzu (TRIGGER względem północy dnia wywozu)
+  var KIEDY = [
+    { v: "-PT6H", t: "Dzień wcześniej o 18:00" },
+    { v: "-PT5H", t: "Dzień wcześniej o 19:00" },
+    { v: "-PT4H", t: "Dzień wcześniej o 20:00" },
+    { v: "-PT3H", t: "Dzień wcześniej o 21:00" },
+    { v: "PT5H", t: "Rano w dniu wywozu o 5:00" },
+    { v: "PT5H30M", t: "Rano w dniu wywozu o 5:30" },
+    { v: "PT6H", t: "Rano w dniu wywozu o 6:00", min: "6:30" },
+    { v: "2x", t: "Dwa razy: dzień wcześniej 19:00 i rano 5:30" },
+    { v: "", t: "Bez przypomnienia (tylko wpis w kalendarzu)" }
+  ];
+  function przyp() {
+    var p = null; try { p = JSON.parse(ls("smieci_przyp") || "null"); } catch (e) {}
+    p = p || {}; if (p.kiedy === undefined) p.kiedy = "-PT5H"; p.fr = p.fr || {}; if (p.gab === undefined) p.gab = true;
+    return p;
+  }
+  function savePrzyp(p) { ls("smieci_przyp", JSON.stringify(p)); }
+  function kiedyOpts() {
+    var g = GM && GM.godz ? GM.godz : "6:00";
+    var gm = +g.split(":")[0] * 60 + +(g.split(":")[1] || 0);
+    return KIEDY.filter(function (o) { if (!o.min) return true; var m = o.min.split(":"); return gm >= +m[0] * 60 + +m[1]; });
+  }
+  function kiedyText(v) { var o = KIEDY.filter(function (k) { return k.v === v; })[0]; return o ? o.t : KIEDY[1].t; }
 
   function ls(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; }
@@ -128,7 +152,10 @@
   // ---- UI: wynik ----
   function render() {
     var box = $("wynik");
-    if (!cur || (GM.bloki && typ !== "dom")) { box.hidden = true; box.innerHTML = ""; return; }
+    if (!cur || (GM.bloki && typ !== "dom")) {
+      if (KAWA) $("pick").parentNode.insertBefore(KAWA, $("pick").nextSibling);
+      box.hidden = true; box.innerHTML = ""; return;
+    }
     var t = today(), nr = $("numer").value.trim();
     var sc = scheduleFor(cur, nr), fr = sc.fr;
     var byDay = {};
@@ -179,10 +206,27 @@
     });
     h += "</div>";
 
+    if (days.length) {
+      var P = przyp(), opts = kiedyOpts();
+      if (!opts.some(function (o) { return o.v === P.kiedy; })) P.kiedy = "-PT5H";
+      h += '<details class="rem" id="rem"' + (remOpen ? " open" : "") + '><summary>⏰ Ustaw przypomnienie</summary>' +
+        '<label class="lbl" for="remWhen">Kiedy przypomnieć</label><select id="remWhen">' +
+        opts.map(function (o) { return '<option value="' + o.v + '"' + (o.v === P.kiedy ? " selected" : "") + ">" + o.t + "</option>"; }).join("") + "</select>" +
+        '<span class="lbl">Co dodać do kalendarza</span>' +
+        FR.filter(function (f) { return fr[f.k]; }).map(function (f) {
+          return '<label><input type="checkbox" data-remfr="' + f.k + '"' + (P.fr[f.k] === false ? "" : " checked") + "> " + f.ic + " " + f.n + "</label>";
+        }).join("") +
+        (fr.gabaryty ? '<label><input type="checkbox" id="remGab"' + (P.gab ? " checked" : "") + "> 📞 Dodatkowo przypomnij o zgłoszeniu gabarytów (dzień wcześniej o 12:00)</label>" : "") +
+        '<p class="muted small">Zmiana działa przy następnym „Dodaj do kalendarza”. Wcześniej dodane wpisy usuń z kalendarza, żeby się nie dublowały.</p></details>';
+    }
     h += '<div class="acts">' +
       (days.length ? '<button type="button" class="btn" id="icsBtn">📅 Dodaj do kalendarza</button>' : "") +
       '<button type="button" class="btn ghost" id="shareBtn">↗ Udostępnij</button></div>';
-    if (days.length) h += '<p class="muted small center">Kalendarz przypomni o każdym wywozie dzień wcześniej o 19:00.</p>';
+    if (days.length) {
+      var P2 = przyp(), nSel = FR.filter(function (f) { return fr[f.k] && P2.fr[f.k] !== false; }).length;
+      h += '<p class="muted small center" id="remHint">' + (!nSel ? "Zaznacz w „Ustaw przypomnienie” co najmniej jeden rodzaj odpadów." :
+        P2.kiedy ? "Przypomnienie: " + kiedyText(P2.kiedy).replace("Dwa razy: ", "dwa razy – ").toLowerCase() + "." : "Terminy trafią do kalendarza bez przypomnienia.") + "</p>";
+    }
 
     h += '<div class="card"><h2 class="h2">Najbliższe terminy</h2>';
     var shown = showAll ? days : days.slice(0, 6), lastM = -1;
@@ -198,7 +242,19 @@
     h += "</div>";
 
     box.innerHTML = h; box.hidden = false;
+    if (KAWA) { var lastCard = box.lastElementChild; box.insertBefore(KAWA, lastCard); }
     var ib = $("icsBtn"); if (ib) ib.onclick = function () { downloadIcs(fr, t); };
+    var rem = $("rem");
+    if (rem) {
+      rem.addEventListener("toggle", function () { remOpen = rem.open; });
+      $("remWhen").onchange = function () { var P = przyp(); P.kiedy = this.value; savePrzyp(P); render(); };
+      [].forEach.call(rem.querySelectorAll("[data-remfr]"), function (cb) {
+        cb.onchange = function () { var P = przyp(); P.fr[cb.getAttribute("data-remfr")] = cb.checked; savePrzyp(P); render(); };
+      });
+      if ($("remGab")) $("remGab").onchange = function () { var P = przyp(); P.gab = this.checked; savePrzyp(P); render(); };
+      var nSel2 = FR.filter(function (f) { return fr[f.k] && przyp().fr[f.k] !== false; }).length;
+      if (ib && !nSel2) ib.disabled = true;
+    }
     var sb = $("shareBtn"); if (sb) sb.onclick = share;
     var ab = $("allBtn"); if (ab) ab.onclick = function () { showAll = !showAll; render(); };
   }
@@ -216,8 +272,9 @@
     out.push(b); return out.join("\r\n");
   }
   function downloadIcs(fr, t) {
-    var byDay = {};
-    Object.keys(fr).forEach(function (f) { fr[f].forEach(function (d) { if (d >= t) (byDay[d] = byDay[d] || []).push(f); }); });
+    var P = przyp(), byDay = {};
+    Object.keys(fr).forEach(function (f) { if (P.fr[f] === false) return; fr[f].forEach(function (d) { if (d >= t) (byDay[d] = byDay[d] || []).push(f); }); });
+    var trig = P.kiedy === "2x" ? ["-PT5H", "PT5H30M"] : P.kiedy ? [P.kiedy] : [];
     var adr = cur.n + ($("numer").value.trim() ? " " + $("numer").value.trim() : "");
     var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiedy wywoz Radomsko//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + icsEsc("Wywóz śmieci – " + adr)];
@@ -227,9 +284,11 @@
       if (fs.indexOf("gabaryty") >= 0) desc += "\nZgłoszenie: tel. " + GM.tel + " lub " + GM.mail + ".";
       L.push("BEGIN:VEVENT", "UID:" + icsDate(d) + "-" + GM.id + "-" + norm(adr).replace(/\s/g, "-") + "@kiedywywoz-radomsko",
         "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsDate(d), "DTEND;VALUE=DATE:" + icsDate(addDays(d, 1)),
-        "SUMMARY:" + icsEsc("Wywóz: " + names), "DESCRIPTION:" + icsEsc(desc), "TRANSP:TRANSPARENT",
-        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Jutro wywóz: " + names), "TRIGGER:-PT5H", "END:VALARM");
-      if (fs.indexOf("gabaryty") >= 0) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Zgłoś gabaryty do 14:00 (" + GM.tel + ")"), "TRIGGER:-PT11H", "END:VALARM");
+        "SUMMARY:" + icsEsc("Wywóz: " + names), "DESCRIPTION:" + icsEsc(desc), "TRANSP:TRANSPARENT");
+      trig.forEach(function (tr) {
+        L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc((tr.charAt(0) === "-" ? "Jutro wywóz: " : "Dziś wywóz (do " + GM.godz + "): ") + names), "TRIGGER:" + tr, "END:VALARM");
+      });
+      if (fs.indexOf("gabaryty") >= 0 && P.gab) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Zgłoś gabaryty do 14:00 (" + GM.tel + ")"), "TRIGGER:-PT12H", "END:VALARM");
       L.push("END:VEVENT");
     });
     L.push("END:VCALENDAR");
@@ -286,8 +345,9 @@
 
   function init() {
     if (CFG.kawaUrl) {
-      $("kawa").hidden = false; $("kawaBtn").href = CFG.kawaUrl;
-      if (CFG.kawaNazwa) $("kawaNazwa").textContent = "Na BuyCoffee znajdziesz nas jako „" + CFG.kawaNazwa + "”.";
+      KAWA = $("kawa"); KAWA.hidden = false; $("kawaBtn").href = CFG.kawaUrl;
+      if (CFG.kawaQr) { $("kawaQr").src = CFG.kawaQr; $("kawaQr").hidden = false; }
+      if (CFG.kawaNazwa) $("kawaNazwa").textContent = "Na BuyCoffee: „" + CFG.kawaNazwa + "”. Kod QR zeskanujesz aparatem telefonu.";
     }
     if (CFG.kontakt) $("kontakt").innerHTML = 'Kontakt z autorem: <a href="mailto:' + esc(CFG.kontakt) + '">' + esc(CFG.kontakt) + "</a>";
     $("rok").textContent = DATA.rok;
@@ -330,6 +390,6 @@
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 3)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 4)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
