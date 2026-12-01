@@ -1,28 +1,25 @@
-/* Kiedy wywóz? – śmieci Radomsko. Cała logika strony. */
+/* Kiedy wywóz? – śmieci Radomsko i okolice. Cała logika strony. */
 (function () {
   "use strict";
   var CFG = window.SMIECI_CONFIG || {};
-  var PDF = {
-    zmieszane: "https://www.radomsko.pl/media/attachments/2026/01/01/1.-harmonogram-wywozu-odpadow-zmieszanych---zabudowa-jednorodzinna.pdf",
-    segregowane: "https://www.radomsko.pl/media/attachments/2026/01/01/2.-harmonogram-wywozu-selektywnej-zbiorki-odpadow-papier-szklo-tworzywa-sztuczne-w-systemie-workowym---zabudowa-jednorodzinna.pdf",
-    popiol: "https://www.radomsko.pl/media/attachments/2026/01/01/4.-harmonogram-wywozu-selektywne-zebranego-popiolu.pdf"
-  };
   // Rodzaje odpadów (kolejność = kolejność na ekranie)
   var FR = [
     { k: "zmieszane", n: "Zmieszane", s: "pojemnik czarny", ic: "🗑️", c: "#374151" },
     { k: "segregowane", n: "Szkło, papier, plastik", s: "worki: zielony, niebieski, żółty", ic: "♻️", c: "#2563eb" },
-    { k: "bio", n: "Bio i zielone", s: "worki: brązowy i szary", ic: "🍂", c: "#92400e" },
-    { k: "popiol", n: "Popiół", s: "pojemnik ciemnoszary", ic: "🔥", c: "#78716c" },
-    { k: "gabaryty", n: "Gabaryty i tekstylia", s: "tylko po zgłoszeniu – do 14:00 dzień wcześniej", ic: "🛋️", c: "#b45309" }
+    { k: "bio", n: "Bio i zielone", s: "worek brązowy (zielone – szary)", ic: "🍂", c: "#92400e" },
+    { k: "popiol", n: "Popiół", s: "pojemnik szary", ic: "🔥", c: "#78716c" },
+    { k: "gabaryty", n: "Gabaryty i elektrośmieci", s: "", ic: "🛋️", c: "#b45309" }
   ];
   var FRK = {}; FR.forEach(function (f) { FRK[f.k] = f; });
+  // Gminy, dla których harmonogram jeszcze nie jest wpisany (pokazujemy jako „wkrótce”)
+  var WKROTCE = ["Dobryszyce", "Gidle", "Kamieńsk", "Kodrąb", "Lgota Wielka", "Ładzice", "Przedbórz", "Wielgomłyny", "Żytno"];
   var MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
   var MIES_M = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
   var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
   var DNI_K = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
 
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = null, cur = null, typ = "dom", showAll = false;
+  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false;
 
   function ls(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; }
@@ -30,13 +27,13 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function norm(s) {
     return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l")
-      .replace(/\bul\.?\s*/g, "").replace(/[.\-]/g, " ").replace(/\s+/g, " ").trim();
+      .replace(/\bul\.?\s*/g, "").replace(/[.,\-]/g, " ").replace(/\s+/g, " ").trim();
   }
+  function telHref(t) { return "tel:+48" + String(t).replace(/\D/g, ""); }
   function today() {
     var q = new URLSearchParams(location.search).get("dzis");
     if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
-    var d = new Date();
-    return iso(d);
+    return iso(new Date());
   }
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function dt(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -45,9 +42,7 @@
   function longDate(s) { var d = dt(s); return DNI[d.getDay()] + ", " + d.getDate() + " " + MIES[d.getMonth()]; }
   function whenLabel(s, t) {
     var n = diff(t, s);
-    if (n === 0) return "Dziś";
-    if (n === 1) return "Jutro";
-    if (n === 2) return "Pojutrze";
+    if (n === 0) return "Dziś"; if (n === 1) return "Jutro"; if (n === 2) return "Pojutrze";
     return "Za " + n + " dni";
   }
   function inDays(s, t) {
@@ -55,6 +50,7 @@
     if (n === 0) return "dziś"; if (n === 1) return "jutro"; if (n === 2) return "pojutrze";
     return "za " + n + " dni";
   }
+  function places() { return DATA.places.filter(function (p) { return p.gm === GM.id; }); }
 
   // ---- numery domów ----
   function numVal(s) { var m = String(s).match(/\d+/); return m ? +m[0] : NaN; }
@@ -82,14 +78,9 @@
       var vars = e.f[f], pick = vars.filter(function (v) { return v[1].length && numMatch(v[1], nr); });
       if (!pick.length) pick = vars.filter(function (v) { return !v[1].length; });
       if (!pick.length) return;
-      var set = {}, gset = {};
-      pick.forEach(function (v) {
-        var g = DATA.groups[v[0]]; if (!g) return;
-        g.d.forEach(function (x) { set[x] = 1; });
-        (g.g || []).forEach(function (x) { gset[x] = 1; });
-      });
+      var set = {};
+      pick.forEach(function (v) { (DATA.groups[v[0]] || []).forEach(function (x) { set[x] = 1; }); });
       out[f] = Object.keys(set).sort();
-      if (f === "segregowane" && Object.keys(gset).length) out.gabaryty = Object.keys(gset).sort();
     });
     if (e.w) {
       if (e.w.indexOf("*") >= 0) warn = "all";
@@ -99,26 +90,27 @@
     return { fr: out, warn: warn };
   }
 
-  // ---- UI: wybór ulicy ----
-  function findStreet(name) {
-    var k = norm(name);
-    for (var i = 0; i < DATA.streets.length; i++) if (norm(DATA.streets[i].n) === k) return DATA.streets[i];
+  // ---- UI: wybór miejsca ----
+  function findPlace(name) {
+    var k = norm(name), l = places();
+    for (var i = 0; i < l.length; i++) if (norm(l[i].n) === k) return l[i];
     return null;
   }
   function suggest() {
     var q = norm($("ulica").value), ul = $("podp");
     if (!q) { ul.hidden = true; ul.innerHTML = ""; return; }
     var a = [], b = [];
-    DATA.streets.forEach(function (s) {
+    places().forEach(function (s) {
       var k = norm(s.n);
       if (k.indexOf(q) === 0 || k.split(" ").some(function (w) { return w.indexOf(q) === 0; })) a.push(s);
       else if (k.indexOf(q) >= 0) b.push(s);
     });
-    var list = a.concat(b).slice(0, 8);
+    var list = a.concat(b).slice(0, 10);
     if (!list.length) {
-      ul.innerHTML = '<li class="none">Nie znaleźliśmy takiej ulicy w harmonogramie domów jednorodzinnych. Mieszkasz w bloku? Wybierz „Blok” u góry.</li>';
+      ul.innerHTML = '<li class="none">Nie ma takiej ' + (GM.typ === "ulica" ? "ulicy" : "miejscowości ani ulicy") + " w harmonogramie " +
+        esc(GM.n.replace("Gmina ", "gminy ").replace("Miasto ", "miasta ")) + "." + (GM.bloki ? " Mieszkasz w bloku? Wybierz „Blok” u góry." : " Sprawdź, czy wybrana jest właściwa gmina.") + "</li>";
     } else {
-      ul.innerHTML = list.map(function (s, i) { return '<li role="option" tabindex="-1" data-i="' + DATA.streets.indexOf(s) + '"' + (i === 0 ? ' class="hl"' : "") + ">" + esc(s.n) + "</li>"; }).join("");
+      ul.innerHTML = list.map(function (s, i) { return '<li role="option" tabindex="-1" data-i="' + DATA.places.indexOf(s) + '"' + (i === 0 ? ' class="hl"' : "") + ">" + esc(s.n) + "</li>"; }).join("");
     }
     ul.hidden = false;
   }
@@ -136,7 +128,7 @@
   // ---- UI: wynik ----
   function render() {
     var box = $("wynik");
-    if (!cur || typ !== "dom") { box.hidden = true; box.innerHTML = ""; return; }
+    if (!cur || (GM.bloki && typ !== "dom")) { box.hidden = true; box.innerHTML = ""; return; }
     var t = today(), nr = $("numer").value.trim();
     var sc = scheduleFor(cur, nr), fr = sc.fr;
     var byDay = {};
@@ -145,26 +137,29 @@
     var h = "";
 
     if (sc.warn) {
-      var links = '<a target="_blank" rel="noopener" href="' + PDF.zmieszane + '">zmieszane</a>, <a target="_blank" rel="noopener" href="' + PDF.segregowane + '">segregowane</a>, <a target="_blank" rel="noopener" href="' + PDF.popiol + '">popiół</a>';
+      var pdfs = GM.pdf ? Object.keys(GM.pdf).map(function (k) { return '<a target="_blank" rel="noopener" href="' + esc(GM.pdf[k]) + '">' + esc(k.toLowerCase()) + "</a>"; }).join(", ") : "";
       var msg = sc.warn === "all" ? "Ta ulica ma <b>osobny harmonogram (wąski wjazd)</b>, którego tu jeszcze nie pokazujemy."
         : sc.warn === "mine" ? "Twój numer jest na liście adresów z <b>wąskim wjazdem</b> – terminy poniżej mogą być inne."
           : "Część numerów na tej ulicy (" + esc(cur.w.slice(0, 12).join(", ")) + (cur.w.length > 12 ? "…" : "") + ") ma <b>osobny harmonogram (wąski wjazd)</b>. Wpisz numer domu.";
-      h += '<div class="card warn">⚠️ ' + msg + " Sprawdź PDF: " + links + ".</div>";
+      h += '<div class="card warn">⚠️ ' + msg + (pdfs ? " Sprawdź PDF: " + pdfs + "." : "") + "</div>";
     }
 
-    if (!Object.keys(fr).length) { box.innerHTML = h; box.hidden = false; return; }
+    if (!Object.keys(fr).length) {
+      h += '<div class="card warn">Dla tego numeru nie ma terminów w harmonogramie. Sprawdź numer domu albo zapytaj firmę odbierającą odpady: <a href="' + telHref(GM.tel) + '">' + esc(GM.tel) + "</a>.</div>";
+      box.innerHTML = h; box.hidden = false; return;
+    }
 
     if (!days.length) {
-      h += '<div class="card hero"><p class="hero-k">Harmonogram ' + DATA.rok + " się skończył</p><p>Nowy harmonogram na " + (DATA.rok + 1) + " dodamy, gdy tylko PGK go opublikuje.</p></div>";
+      h += '<div class="card hero"><p class="hero-k">Harmonogram ' + DATA.rok + " się skończył</p><p>Nowy harmonogram na " + (DATA.rok + 1) + " dodamy, gdy tylko gmina go opublikuje.</p></div>";
     } else {
       var d0 = days[0], n0 = diff(t, d0);
       h += '<div class="card hero">';
       h += '<p class="hero-k">Najbliższy wywóz</p>';
-      h += '<p class="hero-d">' + whenLabel(d0, t) + '<span>' + longDate(d0) + "</span></p>";
+      h += '<p class="hero-d">' + whenLabel(d0, t) + "<span>" + longDate(d0) + "</span></p>";
       h += '<ul class="chips">' + byDay[d0].map(function (f) { return chip(f); }).join("") + "</ul>";
-      if (n0 <= 1) h += '<p class="tip">' + (n0 === 0 ? "Pojemniki i worki muszą stać przed posesją do 6:00." : "Wystaw wieczorem albo jutro rano – do 6:00.") + "</p>";
+      if (n0 <= 1) h += '<p class="tip">' + (n0 === 0 ? "Pojemniki i worki muszą stać przed posesją do " + esc(GM.godz) + "." : "Wystaw wieczorem albo jutro rano – do " + esc(GM.godz) + ".") + "</p>";
       var gNext = (fr.gabaryty || []).filter(function (d) { return d > t; })[0];
-      if (gNext && diff(t, gNext) === 1) h += '<p class="tip gold">Jutro można oddać gabaryty – zgłoś je dziś do 14:00: <a href="tel:+48446834226">44 683-42-26</a></p>';
+      if (gNext && diff(t, gNext) === 1) h += '<p class="tip gold">Jutro można oddać gabaryty – zgłoś je dziś do 14:00: <a href="' + telHref(GM.tel) + '">' + esc(GM.tel) + "</a></p>";
       h += "</div>";
     }
 
@@ -173,35 +168,33 @@
     FR.forEach(function (f) {
       var list = fr[f.k];
       if (!list) {
-        if (f.k === "gabaryty") return;
-        h += '<div class="tile off"><span class="ti" aria-hidden="true">' + f.ic + '</span><div><b>' + f.n + '</b><small>brak tej ulicy w harmonogramie – zapytaj PGK</small></div></div>';
+        if (f.k === "gabaryty" || f.k === "popiol" && GM.id !== "radomsko") return;
+        h += '<div class="tile off"><span class="ti" aria-hidden="true">' + f.ic + "</span><div><b>" + f.n + "</b><small>brak w harmonogramie – zapytaj " + esc(GM.firma) + "</small></div></div>";
         return;
       }
+      var sub = f.k === "gabaryty" ? GM.gab : f.s;
       var nx = list.filter(function (d) { return d >= t; })[0];
-      h += '<div class="tile" style="--c:' + f.c + '"><span class="ti" aria-hidden="true">' + f.ic + '</span><div><b>' + f.n + "</b><small>" + f.s + "</small>" +
-        (nx ? '<span class="nx">' + longDate(nx) + " · " + inDays(nx, t) + "</span>" : '<span class="nx muted">brak terminów w ' + DATA.rok + "</span>") + "</div></div>";
+      h += '<div class="tile" style="--c:' + f.c + '"><span class="ti" aria-hidden="true">' + f.ic + "</span><div><b>" + f.n + "</b><small>" + esc(sub) + "</small>" +
+        (nx ? '<span class="nx">' + longDate(nx) + " · " + inDays(nx, t) + "</span>" : '<span class="nx muted">brak kolejnych terminów w ' + DATA.rok + "</span>") + "</div></div>";
     });
     h += "</div>";
 
-    // przyciski
     h += '<div class="acts">' +
       (days.length ? '<button type="button" class="btn" id="icsBtn">📅 Dodaj do kalendarza</button>' : "") +
       '<button type="button" class="btn ghost" id="shareBtn">↗ Udostępnij</button></div>';
     if (days.length) h += '<p class="muted small center">Kalendarz przypomni o każdym wywozie dzień wcześniej o 19:00.</p>';
 
-    // lista terminów
     h += '<div class="card"><h2 class="h2">Najbliższe terminy</h2>';
-    var shown = showAll ? days : days.slice(0, 6);
-    var lastM = -1;
+    var shown = showAll ? days : days.slice(0, 6), lastM = -1;
     h += '<ul class="days">';
     shown.forEach(function (d) {
-      var m = dt(d).getMonth();
+      var x = dt(d), m = x.getMonth();
       if (showAll && m !== lastM) { h += '<li class="mh">' + MIES_M[m] + "</li>"; lastM = m; }
-      var x = dt(d);
-      h += '<li><span class="dd"><b>' + x.getDate() + "</b><small>" + DNI_K[x.getDay()] + "</small></span><ul class=\"chips sm\">" + byDay[d].map(function (f) { return chip(f); }).join("") + "</ul></li>";
+      h += '<li><span class="dd"><b>' + x.getDate() + "</b><small>" + DNI_K[x.getDay()] + '</small></span><ul class="chips sm">' + byDay[d].map(function (f) { return chip(f); }).join("") + "</ul></li>";
     });
     h += "</ul>";
     if (days.length > 6) h += '<button type="button" class="btn ghost wide" id="allBtn">' + (showAll ? "Pokaż mniej" : "Pokaż wszystkie terminy do końca roku (" + days.length + ")") + "</button>";
+    h += '<p class="muted small">Źródło: <a target="_blank" rel="noopener" href="' + esc(GM.zrodlo) + '">harmonogram ' + esc(GM.firma) + " / " + esc(GM.n) + "</a>. Pytania o odbiór: " + esc(GM.firma) + ", tel. <a href=\"" + telHref(GM.tel) + '">' + esc(GM.tel) + "</a>.</p>";
     h += "</div>";
 
     box.innerHTML = h; box.hidden = false;
@@ -211,8 +204,7 @@
   }
   function chip(f) {
     var x = FRK[f];
-    var extra = f === "gabaryty" ? " (po zgłoszeniu)" : "";
-    return '<li style="--c:' + x.c + '"><span aria-hidden="true">' + x.ic + "</span>" + x.n + extra + "</li>";
+    return '<li style="--c:' + x.c + '"><span aria-hidden="true">' + x.ic + "</span>" + x.n + (f === "gabaryty" ? " (po zgłoszeniu)" : "") + "</li>";
   }
 
   // ---- kalendarz .ics ----
@@ -228,21 +220,20 @@
     Object.keys(fr).forEach(function (f) { fr[f].forEach(function (d) { if (d >= t) (byDay[d] = byDay[d] || []).push(f); }); });
     var adr = cur.n + ($("numer").value.trim() ? " " + $("numer").value.trim() : "");
     var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiedy wywoz Radomsko//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Wywóz śmieci – " + icsEsc(adr)];
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiedy wywoz Radomsko//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + icsEsc("Wywóz śmieci – " + adr)];
     Object.keys(byDay).sort().forEach(function (d) {
       var fs = byDay[d], names = fs.map(function (f) { return FRK[f].n; }).join(", ");
-      var desc = "Wystaw do 6:00 przed posesję.\n" + fs.map(function (f) { return "• " + FRK[f].n + " – " + FRK[f].s; }).join("\n");
-      if (fs.indexOf("gabaryty") >= 0) desc += "\nGabaryty: zgłoszenie tel. 44 683-42-26 lub zom@pgk-radomsko.pl dzień wcześniej do 14:00.";
-      L.push("BEGIN:VEVENT", "UID:" + icsDate(d) + "-" + norm(adr).replace(/\s/g, "-") + "@kiedywywoz-radomsko",
+      var desc = "Wystaw do " + GM.godz + " przed posesję.\n" + fs.map(function (f) { return "• " + FRK[f].n + (f === "gabaryty" ? " – " + GM.gab : " – " + FRK[f].s); }).join("\n");
+      if (fs.indexOf("gabaryty") >= 0) desc += "\nZgłoszenie: tel. " + GM.tel + " lub " + GM.mail + ".";
+      L.push("BEGIN:VEVENT", "UID:" + icsDate(d) + "-" + GM.id + "-" + norm(adr).replace(/\s/g, "-") + "@kiedywywoz-radomsko",
         "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsDate(d), "DTEND;VALUE=DATE:" + icsDate(addDays(d, 1)),
         "SUMMARY:" + icsEsc("Wywóz: " + names), "DESCRIPTION:" + icsEsc(desc), "TRANSP:TRANSPARENT",
         "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Jutro wywóz: " + names), "TRIGGER:-PT5H", "END:VALARM");
-      if (fs.indexOf("gabaryty") >= 0) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Zgłoś gabaryty do 14:00 (44 683-42-26)"), "TRIGGER:-PT11H", "END:VALARM");
+      if (fs.indexOf("gabaryty") >= 0) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Zgłoś gabaryty do 14:00 (" + GM.tel + ")"), "TRIGGER:-PT11H", "END:VALARM");
       L.push("END:VEVENT");
     });
     L.push("END:VCALENDAR");
-    var txt = L.map(fold).join("\r\n") + "\r\n";
-    var blob = new Blob([txt], { type: "text/calendar;charset=utf-8" });
+    var blob = new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "wywoz-smieci-" + norm(adr).replace(/\s/g, "-") + ".ics";
@@ -253,6 +244,7 @@
   function shareUrl() {
     var u = new URL(location.href.split("#")[0]);
     u.search = "";
+    if (GM.id !== "radomsko") u.searchParams.set("gmina", GM.id);
     u.searchParams.set("ulica", cur.n);
     if ($("numer").value.trim()) u.searchParams.set("nr", $("numer").value.trim());
     return u.toString();
@@ -260,23 +252,38 @@
   function share() {
     var url = shareUrl(), title = "Wywóz śmieci – " + cur.n;
     if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
-    try { navigator.clipboard.writeText(url); toast("Link skopiowany"); } catch (e) { prompt("Skopiuj link:", url); }
+    try { navigator.clipboard.writeText(url).then(function () { toast("Link skopiowany"); }, function () { prompt("Skopiuj link:", url); }); } catch (e) { prompt("Skopiuj link:", url); }
   }
   function toast(t) {
     var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d);
     setTimeout(function () { d.remove(); }, 2200);
   }
 
-  // ---- start ----
+  // ---- gmina i rodzaj zabudowy ----
+  function setGmina(id, keep) {
+    GM = DATA.gminy.filter(function (g) { return g.id === id; })[0] || DATA.gminy[0];
+    $("gmina").value = GM.id;
+    ls("smieci_gm", GM.id);
+    $("seg").hidden = !GM.bloki;
+    $("lblUl").textContent = GM.typ === "ulica" ? "Twoja ulica" : "Miejscowość lub ulica";
+    $("ulica").placeholder = GM.typ === "ulica" ? "Zacznij pisać, np. Kościuszki" : "Zacznij pisać, np. " + (places()[0] ? places()[Math.min(3, places().length - 1)].n.split(",")[0] : "");
+    $("gmUwaga").hidden = !GM.uwaga; $("gmUwaga").textContent = GM.uwaga || "";
+    if (!keep) {
+      cur = null; $("ulica").value = ""; $("numer").value = ""; $("nrBox").hidden = true; $("podp").hidden = true;
+      ls("smieci_ulica", null); ls("smieci_nr", null);
+    }
+    setTyp(GM.bloki ? (ls("smieci_typ") === "blok" ? "blok" : "dom") : "dom");
+  }
   function setTyp(v) {
     typ = v;
     [].forEach.call(document.querySelectorAll(".seg button"), function (b) {
       var on = b.getAttribute("data-typ") === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
     });
     $("domBox").hidden = v !== "dom"; $("blokBox").hidden = v !== "blok";
-    ls("smieci_typ", v);
+    if (GM.bloki) ls("smieci_typ", v);
     render();
   }
+
   function init() {
     if (CFG.kawaUrl) {
       $("kawa").hidden = false; $("kawaBtn").href = CFG.kawaUrl;
@@ -285,9 +292,14 @@
     if (CFG.kontakt) $("kontakt").innerHTML = 'Kontakt z autorem: <a href="mailto:' + esc(CFG.kontakt) + '">' + esc(CFG.kontakt) + "</a>";
     $("rok").textContent = DATA.rok;
 
+    var sel = $("gmina");
+    sel.innerHTML = DATA.gminy.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.n) + "</option>"; }).join("") +
+      '<optgroup label="Wkrótce">' + WKROTCE.map(function (n) { return "<option disabled>" + esc(n) + " – wkrótce</option>"; }).join("") + "</optgroup>";
+    sel.onchange = function () { setGmina(sel.value); $("ulica").focus(); };
+
     [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.onclick = function () { setTyp(b.getAttribute("data-typ")); }; });
     var inp = $("ulica"), ul = $("podp");
-    inp.addEventListener("input", function () { cur = null; render(); suggest(); });
+    inp.addEventListener("input", function () { cur = null; $("nrBox").hidden = true; render(); suggest(); });
     inp.addEventListener("focus", function () { if (inp.value && !cur) suggest(); });
     inp.addEventListener("keydown", function (ev) {
       var items = ul.querySelectorAll("li[data-i]"), hl = ul.querySelector("li.hl"), i = [].indexOf.call(items, hl);
@@ -297,12 +309,12 @@
         i = ev.key === "ArrowDown" ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
         items[i].classList.add("hl");
       } else if (ev.key === "Enter") {
-        ev.preventDefault(); if (hl) choose(DATA.streets[+hl.getAttribute("data-i")]);
+        ev.preventDefault(); if (hl) choose(DATA.places[+hl.getAttribute("data-i")]);
       } else if (ev.key === "Escape") { ul.hidden = true; }
     });
     ul.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
     ul.addEventListener("click", function (ev) {
-      var li = ev.target.closest("li[data-i]"); if (li) { choose(DATA.streets[+li.getAttribute("data-i")]); inp.blur(); }
+      var li = ev.target.closest("li[data-i]"); if (li) { choose(DATA.places[+li.getAttribute("data-i")]); inp.blur(); }
     });
     document.addEventListener("click", function (ev) { if (!ev.target.closest(".ac")) ul.hidden = true; });
     var nrT;
@@ -311,11 +323,13 @@
     });
 
     var q = new URLSearchParams(location.search);
+    var gmId = q.get("gmina") || (q.get("ulica") ? "radomsko" : ls("smieci_gm")) || "radomsko";
     var sName = q.get("ulica") || ls("smieci_ulica"), sNr = q.get("nr") || ls("smieci_nr") || "";
-    setTyp(q.get("ulica") ? "dom" : (ls("smieci_typ") === "blok" ? "blok" : "dom"));
-    if (sName) { var s = findStreet(sName); if (s) { $("numer").value = sNr; choose(s); } }
+    setGmina(gmId, true);
+    if (q.get("ulica") && GM.bloki) setTyp("dom");
+    if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 1)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 2)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();

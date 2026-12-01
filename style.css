@@ -16,6 +16,7 @@ main{max-width:720px;margin:-30px auto 0;padding:0 12px 24px}
 .seg{display:flex;background:#eef2ea;border-radius:12px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;border:0;background:none;padding:10px;font:inherit;font-weight:600;border-radius:9px;color:var(--mut);cursor:pointer}
 .seg button.on{background:#fff;color:var(--g);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.sel{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-bottom:14px;appearance:auto}
 .lbl{display:block;font-weight:600;margin:0 0 6px;font-size:15px}
 .muted{color:var(--mut);font-weight:400}
 .small{font-size:13px}.center{text-align:center}

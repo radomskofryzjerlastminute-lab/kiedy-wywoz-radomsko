@@ -1,7 +1,7 @@
 {
-  "name": "Kiedy wywóz? – śmieci Radomsko",
+  "name": "Kiedy wywóz? – śmieci Radomsko i okolice",
   "short_name": "Kiedy wywóz?",
-  "description": "Terminy wywozu śmieci dla Twojej ulicy w Radomsku",
+  "description": "Terminy wywozu śmieci dla Twojej ulicy w Radomsku i okolicy",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kiedy wywóz? – śmieci Radomsko</title>
-<meta name="description" content="Sprawdź, kiedy odbiorą śmieci z Twojej ulicy w Radomsku. Zmieszane, segregowane, bio, popiół i gabaryty. Przypomnienie w kalendarzu telefonu.">
+<title>Kiedy wywóz? – śmieci Radomsko i okolice</title>
+<meta name="description" content="Sprawdź, kiedy odbiorą śmieci z Twojej ulicy lub wsi – Radomsko i okoliczne gminy. Zmieszane, segregowane, bio, popiół i gabaryty. Przypomnienie w kalendarzu telefonu.">
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -17,24 +17,27 @@
     <img src="ikona.svg" alt="" width="40" height="40">
     <div>
       <h1>Kiedy wywóz?</h1>
-      <p class="sub">Śmieci w Radomsku – terminy dla Twojej ulicy</p>
+      <p class="sub">Śmieci w Radomsku i okolicy – terminy dla Twojego domu</p>
     </div>
   </div>
 </header>
 
 <main id="app">
   <section class="card" id="pick">
-    <div class="seg" role="tablist" aria-label="Rodzaj zabudowy">
+    <label for="gmina" class="lbl">Gmina</label>
+    <select id="gmina" class="sel"></select>
+    <div class="seg" id="seg" role="tablist" aria-label="Rodzaj zabudowy">
       <button type="button" class="on" data-typ="dom" role="tab" aria-selected="true">🏠 Dom</button>
       <button type="button" data-typ="blok" role="tab" aria-selected="false">🏢 Blok</button>
     </div>
 
     <div id="domBox">
-      <label for="ulica" class="lbl">Twoja ulica</label>
+      <label for="ulica" class="lbl" id="lblUl">Twoja ulica</label>
       <div class="ac">
         <input id="ulica" type="text" autocomplete="off" placeholder="Zacznij pisać, np. Kościuszki" enterkeyhint="search">
         <ul id="podp" class="podp" hidden></ul>
       </div>
+      <p id="gmUwaga" class="muted small" hidden></p>
       <div id="nrBox" hidden>
         <label for="numer" class="lbl">Numer domu <span class="muted">(na tej ulicy są różne terminy)</span></label>
         <input id="numer" type="text" inputmode="text" placeholder="np. 12A" autocomplete="off">
@@ -70,37 +73,37 @@
   <details class="card help">
     <summary>Pomoc – jak to działa?</summary>
     <h3>Skąd są terminy?</h3>
-    <p>Z harmonogramów Przedsiębiorstwa Gospodarki Komunalnej opublikowanych na
-    <a target="_blank" rel="noopener" href="https://www.radomsko.pl/miasto-otwarte2/gospodarka-odpadami/harmonogramy-odbioru-odpadow">radomsko.pl</a>.
-    Przepisaliśmy je starannie, ale w razie wątpliwości rozstrzyga harmonogram PGK.</p>
+    <p>Z harmonogramów publikowanych przez gminy i firmy odbierające odpady (PGK Radomsko, FCC Polska).
+    Link do źródła jest pod terminami. Przepisaliśmy je starannie, ale w razie wątpliwości rozstrzyga harmonogram przewoźnika.</p>
+    <h3>Mojej gminy nie ma</h3>
+    <p>Kolejne gminy powiatu dodajemy po kolei – są na liście jako „wkrótce”.</p>
     <h3>Jak dostać przypomnienie?</h3>
     <p>Wybierz ulicę i naciśnij <b>„Dodaj do kalendarza”</b>. Telefon zapisze wszystkie terminy do końca roku
     i przypomni o nich wieczorem dzień wcześniej, o 19:00.</p>
     <h3>Do której wystawić?</h3>
-    <p>Pojemniki i zawiązane worki wystaw przed posesję <b>do godz. 6:00</b> w dniu wywozu. Worki na wymianę kierowca zostawia przy odbiorze.</p>
+    <p>Pojemniki i zawiązane worki wystaw przed posesję w dniu wywozu – w Radomsku i większości gmin <b>do 6:00</b> (godzinę dla Twojej gminy pokazujemy przy terminie). Worki na wymianę kierowca zostawia przy odbiorze.</p>
     <h3>Gabaryty, elektrośmieci, opony</h3>
-    <p>Odbierane 8 razy w roku, w dni oznaczone „+ gabaryty”, ale tylko <b>po zgłoszeniu</b>: tel. <a href="tel:+48446834226">44 683-42-26</a>
-    lub e-mail <a href="mailto:zom@pgk-radomsko.pl">zom@pgk-radomsko.pl</a>, najpóźniej dzień wcześniej do 14:00.
-    W te same dni odbierane są tekstylia i odzież (worek bezbarwny).</p>
+    <p>Odbierane w dni oznaczone „Gabaryty i elektrośmieci”, zwykle tylko <b>po zgłoszeniu</b> – najpóźniej dzień wcześniej do 14:00.
+    Numer telefonu firmy dla Twojej gminy jest pod terminami. W Radomsku: PGK, tel. <a href="tel:+48446834226">44 683-42-26</a>,
+    e-mail <a href="mailto:zom@pgk-radomsko.pl">zom@pgk-radomsko.pl</a>; w te same dni odbierane są tekstylia i odzież (worek bezbarwny).</p>
     <h3>Odpady budowlane</h3>
-    <p>Gruz, płytki, karton-gips czy styropian budowlany oddasz bezpłatnie w PSZOK w Płoszowie, ul. Jeżynowa 40.</p>
+    <p>Gruz, płytki, karton-gips czy styropian budowlany oddasz bezpłatnie w PSZOK swojej gminy (dla Radomska: Płoszów, ul. Jeżynowa 40).</p>
     <h3>Wąski wjazd</h3>
-    <p>Kilkadziesiąt adresów z utrudnionym dojazdem ma osobny harmonogram (rejon IV i VI). Jeśli Twój adres jest na tej liście,
-    pokażemy ostrzeżenie i link do PDF.</p>
+    <p>Adresy z utrudnionym dojazdem mają osobne terminy. W gminach wpisz numer domu – jeśli jest na liście, pokażemy jego terminy.
+    W Radomsku na razie pokazujemy ostrzeżenie i link do PDF.</p>
     <h3>Prywatność</h3>
     <p>Wybrana ulica zapisuje się tylko w Twoim telefonie (pamięć przeglądarki). Nie zbieramy danych osobowych, nie ma kont ani reklam.</p>
   </details>
 </main>
 
 <footer class="foot">
-  <p>Strona prywatna, niezwiązana z Urzędem Miasta ani PGK Radomsko.
-  Dane: <a target="_blank" rel="noopener" href="https://www.radomsko.pl/miasto-otwarte2/gospodarka-odpadami/harmonogramy-odbioru-odpadow">radomsko.pl</a> (harmonogram <span id="rok">2026</span>).
-  Pytania o odbiór: PGK, tel. <a href="tel:+48446834226">44 683-42-26</a>.</p>
+  <p>Strona prywatna, niezwiązana z urzędami gmin ani firmami odbierającymi odpady.
+  Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.</p>
   <p id="kontakt"></p>
 </footer>
 
-<script src="config.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script>
 if ("serviceWorker" in navigator) {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {}); });
