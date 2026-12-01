@@ -12,7 +12,7 @@
   ];
   var FRK = {}; FR.forEach(function (f) { FRK[f.k] = f; });
   // Gminy, dla których harmonogram jeszcze nie jest wpisany (pokazujemy jako „wkrótce”)
-  var WKROTCE = ["Dobryszyce", "Gidle", "Kamieńsk", "Kodrąb", "Lgota Wielka", "Ładzice", "Przedbórz", "Wielgomłyny", "Żytno"];
+  var WKROTCE = ["Dobryszyce", "Gidle", "Kodrąb", "Lgota Wielka", "Ładzice", "Przedbórz", "Wielgomłyny", "Żytno"];
   var MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
   var MIES_M = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
   var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
@@ -330,6 +330,6 @@
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 2)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 3)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
