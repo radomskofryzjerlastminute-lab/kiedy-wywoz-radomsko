@@ -81,3 +81,12 @@ input[type=text]:focus{border-color:var(--g2)}
 .h1page{font-size:24px;margin:0 0 8px;line-height:1.2}
 .h1like{font-size:24px;margin:0;font-weight:800}
 main>section.card .btn{display:inline-flex;width:auto}
+.az{columns:2 150px;column-gap:20px}
+@media(min-width:700px){.az{columns:3 180px}}
+.azg{break-inside:avoid;margin:0 0 10px}
+.azl{margin:0 0 2px;font-size:15px;color:var(--g);border-bottom:1px solid var(--line)}
+.azul,.azsub{list-style:none;margin:0;padding:0}
+.azul>li{padding:3px 0;font-size:15px}
+.azsub{margin:2px 0 4px 10px;border-left:2px solid var(--line);padding-left:8px}
+.azsub li{padding:2px 0;font-size:14px}
+.az a{text-decoration:none}.az a:hover{text-decoration:underline}
