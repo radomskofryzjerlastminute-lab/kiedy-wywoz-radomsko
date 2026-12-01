@@ -138,7 +138,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .bc li button{font:inherit;font-weight:600;color:var(--g2);background:none;border:0;padding:6px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
 .bc li span{font-weight:800;color:var(--ink)}
 .welcome{text-align:center}
-.welcome .wlogo{display:block;margin:4px auto 8px}
+.welcome .wlogo{display:block;margin:4px auto 10px;border-radius:22px;box-shadow:0 6px 18px rgba(20,83,45,.25)}
 .welcome h2{font-size:24px;line-height:1.2;margin:0 0 8px}
 .welcome p{margin:0 0 14px}
 .btn.wide{width:100%}
