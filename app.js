@@ -19,7 +19,7 @@
   var DNI_K = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
 
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false, KAWA = null, remOpen = false, lvl = null;
+  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false, KAWA = null, remOpen = false, lvl = null, VIEW = "start", depth = 0;
   // Przypomnienia w kalendarzu (TRIGGER względem północy dnia wywozu)
   var KIEDY = [
     { v: "-PT6H", t: "Dzień wcześniej o 18:00" },
@@ -199,19 +199,76 @@
     $("ptiles").className = "gtiles" + (GM.typ === "ulica" && !lvl ? " letters" : "");
     $("ptiles").innerHTML = h;
     $("lblUl").textContent = lbl;
-    $("crumb2").hidden = !lvl;
-    $("lvlNazwa").textContent = lvl ? (GM.typ === "ulica" ? "Ulice na literę " + lvl : lvl) : "";
   }
   function showStage() {
     $("krokGm").hidden = !!GM; $("pick").hidden = !GM;
     if (!GM) { $("wynik").hidden = true; if (KAWA) KAWA.hidden = true; }
   }
   function showPick() {
-    $("wybor").hidden = !!cur; $("picked").hidden = !cur;
-    if (cur) $("pickedNazwa").textContent = cur.n;
-    else buildTiles();
+    $("wybor").hidden = !!cur;
+    if (!cur) buildTiles();
+    buildCrumbs();
   }
-  function goTop(el) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { } }
+  // Ścieżka adresu: ‹  Gminy › Gmina › Miejscowość › Ulica – każdy element prowadzi z powrotem do swojego poziomu
+  function crumbsList() {
+    var L = [{ t: "Gminy", to: "gm" }];
+    if (!GM) return L;
+    L.push({ t: GM.n.replace("Miasto i Gmina ", "").replace("Gmina ", "gm. ").replace("Miasto ", ""), to: "pl" });
+    var v = lvl;
+    if (!v && cur && GM.typ !== "ulica" && cur.n.indexOf(", ") > 0) v = cur.n.slice(0, cur.n.indexOf(", "));
+    if (!v && cur && GM.typ === "ulica") v = letterOf(cur.n);
+    if (v) L.push({ t: GM.typ === "ulica" ? "Litera " + v : v, to: "lvl", v: v });
+    if (cur) L.push({ t: cur.n.indexOf(", ") > 0 ? cur.n.slice(cur.n.indexOf(", ") + 2) : cur.n });
+    return L;
+  }
+  function buildCrumbs() {
+    var L = crumbsList();
+    $("bc").innerHTML = '<button type="button" class="bk" data-back="1" aria-label="Wstecz">‹</button><ol>' +
+      L.map(function (c, i) {
+        var last = i === L.length - 1;
+        return "<li>" + (last ? '<span aria-current="page">' + esc(c.t) + "</span>" : '<button type="button" data-to="' + c.to + '"' + (c.v ? ' data-v="' + esc(c.v) + '"' : "") + ">" + esc(c.t) + "</button>") + "</li>";
+      }).join("") + "</ol>";
+  }
+  // ---- widoki (zakładki) i historia: przycisk „wstecz” telefonu cofa o jeden krok ----
+  function snap() { return { v: VIEW, gm: GM ? GM.id : null, lvl: lvl, pl: cur ? cur.n : null }; }
+  function push() { try { history.pushState(snap(), ""); depth++; } catch (e) { } }
+  function setView(v) {
+    VIEW = v;
+    ["start", "t", "polec", "pomoc"].forEach(function (k) { $({ start: "vStart", t: "vTerminy", polec: "vPolec", pomoc: "vPomoc" }[k]).hidden = k !== v; });
+    [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { var on = b.getAttribute("data-v") === v; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    if (v === "start") startSummary();
+    window.scrollTo(0, 0);
+  }
+  function clearPlace() {
+    cur = null; $("ulica").value = ""; $("numer").value = ""; $("nrBox").hidden = true;
+  }
+  function applyState(st) {
+    setView(st.v || "start");
+    if ((GM ? GM.id : null) !== (st.gm || null)) setGmina(st.gm || null);
+    if (!GM) return;
+    lvl = st.lvl || null;
+    if (st.pl) { var p = findPlace(st.pl); if (p && (!cur || cur.n !== p.n)) choose(p); else showPick(); }
+    else { if (cur) clearPlace(); showPick(); render(); }
+  }
+  function goBack() {
+    if (depth > 0) { history.back(); return; }
+    if (cur) { clearPlace(); showPick(); render(); }
+    else if (lvl) { lvl = null; showPick(); }
+    else if (GM) setGmina(null);
+    try { history.replaceState(snap(), ""); } catch (e) { }
+    window.scrollTo(0, 0);
+  }
+  function startSummary() {
+    var box = $("startMoj"), go = $("startGo");
+    if (!DATA || !GM || !cur) { box.hidden = true; go.textContent = "Sprawdź swoje terminy →"; return; }
+    var t = today(), fr = scheduleFor(cur, $("numer").value.trim()).fr, byDay = {};
+    Object.keys(fr).forEach(function (f) { fr[f].forEach(function (d) { if (d >= t) (byDay[d] = byDay[d] || []).push(f); }); });
+    var d0 = Object.keys(byDay).sort()[0];
+    box.innerHTML = '<p class="muted small">📍 ' + esc(cur.n) + " · " + esc(GM.n) + "</p>" +
+      (d0 ? '<p class="sm-k">Najbliższy wywóz: <b>' + whenLabel(d0, t) + "</b>, " + longDate(d0) + "</p>" + '<ul class="chips">' + byDay[d0].map(function (f) { return chip(f); }).join("") + "</ul>" : "<p>Brak kolejnych terminów w harmonogramie.</p>");
+    box.hidden = false; go.textContent = "Zobacz wszystkie terminy →";
+  }
+  function goTop() { window.scrollTo(0, 0); }
 
   // ---- UI: wynik ----
   function render() {
@@ -316,16 +373,6 @@
       '<p class="muted small">Otworzy się e-mail z uzupełnioną gminą i adresem – wystarczy wysłać. Sprawdzimy i poprawimy terminy dla wszystkich.</p></details>';
     h += "</div>";
 
-    // zachęta do polecenia
-    h += '<div class="card polec"><h2 class="h2">Poleć sąsiadom 👋</h2>' +
-      '<p>Znasz kogoś, kto zapomina o wywozie? Wyślij mu link – rodzinie, sąsiadom albo na grupę osiedla czy wsi. Strona jest darmowa i działa w Radomsku i okolicznych gminach.</p>' +
-      '<div class="acts wrap">' +
-      '<button type="button" class="btn" id="polecBtn">📤 Wyślij znajomym</button>' +
-      '<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(polecTxt()) + '">WhatsApp</a>' +
-      '<a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(homeUrl()) + '">Facebook</a>' +
-      '<a class="btn ghost" href="sms:?&body=' + encodeURIComponent(polecTxt()) + '">SMS</a>' +
-      "</div></div>";
-
     box.innerHTML = h; box.hidden = false;
     if (KAWA) { var lastCard = box.lastElementChild; box.insertBefore(KAWA, lastCard); KAWA.hidden = false; }
     var ib = $("icsBtn"); if (ib) ib.onclick = function () { downloadIcs(fr, t); };
@@ -407,7 +454,7 @@
   var OG_FILE = null;
   function ogFile() {
     if (OG_FILE) return Promise.resolve(OG_FILE);
-    return fetch("og-image.png").then(function (r) { return r.blob(); }).then(function (b) {
+    return fetch("og-grafika-2.png").then(function (r) { return r.blob(); }).then(function (b) {
       OG_FILE = new File([b], "kiedy-wywoz.png", { type: "image/png" }); return OG_FILE;
     });
   }
@@ -443,9 +490,8 @@
   // ---- gmina i rodzaj zabudowy ----
   function setGmina(id, keep) {
     GM = DATA.gminy.filter(function (g) { return g.id === id; })[0] || null;
-    if (!GM) { cur = null; lvl = null; ls("smieci_gm", null); showStage(); return; }
+    if (!GM) { cur = null; lvl = null; showStage(); return; }
     ls("smieci_gm", GM.id);
-    $("gmNazwa").textContent = GM.n;
     if (!keep) lvl = null;
     $("seg").hidden = !GM.bloki;
     $("ulica").placeholder = GM.typ === "ulica" ? "Zacznij pisać, np. Kościuszki" : "Zacznij pisać, np. " + (places()[0] ? places()[Math.min(3, places().length - 1)].n.split(",")[0] : "");
@@ -481,23 +527,35 @@
     // gmina: kafelki i mapa (linki prowadzą też do stron gmin – dla Google)
     $("krokGm").addEventListener("click", function (ev) {
       var a = ev.target.closest("[data-gm]"); if (!a) return;
-      ev.preventDefault(); setGmina(a.getAttribute("data-gm")); goTop($("pick"));
+      ev.preventDefault(); setGmina(a.getAttribute("data-gm")); push(); goTop();
     });
-    $("backGm").onclick = function () { cur = null; lvl = null; ls("smieci_ulica", null); ls("smieci_nr", null); setGmina(null); goTop($("krokGm")); };
-    $("backLvl").onclick = function () { lvl = null; buildTiles(); };
-    $("zmienAdr").onclick = function () {
-      cur = null; ls("smieci_ulica", null); ls("smieci_nr", null); $("ulica").value = ""; $("numer").value = ""; $("nrBox").hidden = true;
-      showPick(); render(); goTop($("pick"));
-    };
+    $("bc").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-back")) { goBack(); return; }
+      var to = b.getAttribute("data-to");
+      if (to === "gm") setGmina(null);
+      else if (to === "pl") { lvl = null; clearPlace(); showPick(); render(); }
+      else if (to === "lvl") { lvl = b.getAttribute("data-v"); clearPlace(); showPick(); render(); }
+      push(); goTop();
+    });
+    [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) {
+      b.onclick = function () { var v = b.getAttribute("data-v"); if (v === VIEW) { goTop(); return; } setView(v); push(); };
+    });
+    $("startGo").onclick = function () { setView("t"); push(); };
+    $("polecBtn").onclick = polec;
+    $("polecWa").href = "https://wa.me/?text=" + encodeURIComponent(polecTxt());
+    $("polecFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(homeUrl());
+    $("polecSms").href = "sms:?&body=" + encodeURIComponent(polecTxt());
+    window.addEventListener("popstate", function (ev) { if (depth > 0) depth--; if (ev.state) applyState(ev.state); });
     $("ptiles").addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
-      if (b.hasAttribute("data-lvl")) { lvl = b.getAttribute("data-lvl"); buildTiles(); goTop($("pick")); return; }
-      choose(DATA.places[+b.getAttribute("data-pl")]); goTop($("pick"));
+      if (b.hasAttribute("data-lvl")) { lvl = b.getAttribute("data-lvl"); showPick(); push(); goTop(); return; }
+      choose(DATA.places[+b.getAttribute("data-pl")]); push(); goTop();
     });
 
     [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.onclick = function () { setTyp(b.getAttribute("data-typ")); }; });
     var inp = $("ulica"), ul = $("podp");
-    inp.addEventListener("input", function () { if (cur) { cur = null; showPick(); } $("nrBox").hidden = true; render(); suggest(); });
+    inp.addEventListener("input", function () { if (cur) { cur = null; $("wybor").hidden = false; buildCrumbs(); } $("nrBox").hidden = true; render(); suggest(); });
     inp.addEventListener("focus", function () { if (inp.value && !cur) suggest(); });
     inp.addEventListener("keydown", function (ev) {
       var items = ul.querySelectorAll("li[data-i]"), hl = ul.querySelector("li.hl"), i = [].indexOf.call(items, hl);
@@ -507,12 +565,12 @@
         i = ev.key === "ArrowDown" ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
         items[i].classList.add("hl");
       } else if (ev.key === "Enter") {
-        ev.preventDefault(); if (hl) choose(DATA.places[+hl.getAttribute("data-i")]);
+        ev.preventDefault(); if (hl) { choose(DATA.places[+hl.getAttribute("data-i")]); push(); }
       } else if (ev.key === "Escape") { ul.hidden = true; }
     });
     ul.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
     ul.addEventListener("click", function (ev) {
-      var li = ev.target.closest("li[data-i]"); if (li) { choose(DATA.places[+li.getAttribute("data-i")]); inp.blur(); }
+      var li = ev.target.closest("li[data-i]"); if (li) { choose(DATA.places[+li.getAttribute("data-i")]); inp.blur(); push(); }
     });
     document.addEventListener("click", function (ev) { if (!ev.target.closest(".ac")) ul.hidden = true; });
     var nrT;
@@ -524,9 +582,13 @@
     var gmId = q.get("gmina") || (q.get("ulica") ? "radomsko" : ls("smieci_gm"));
     var sName = q.get("ulica") || ls("smieci_ulica"), sNr = q.get("nr") || ls("smieci_nr") || "";
     setGmina(gmId, true);
-    if (!GM) return;
-    if (q.get("ulica") && GM.bloki) setTyp("dom");
-    if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
+    if (GM) {
+      if (q.get("ulica") && GM.bloki) setTyp("dom");
+      if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
+    }
+    // pierwsza wizyta: ekran powitalny; z zapisanym adresem lub linkiem: od razu terminy
+    setView(q.get("gmina") || q.get("ulica") || cur ? "t" : "start");
+    try { history.replaceState(snap(), ""); } catch (e) { }
   }
 
   // ---- automatyczna aktualizacja terminów ----
@@ -541,7 +603,7 @@
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 15), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 17), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
       DATA = d; showAkt(); $("rok").textContent = DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
@@ -554,6 +616,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 15), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 17), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();

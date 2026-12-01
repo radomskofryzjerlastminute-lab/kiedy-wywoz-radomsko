@@ -121,3 +121,35 @@ main>section.card .btn{display:inline-flex;width:auto}
 .szukaj{margin-top:12px}
 .szukaj summary{cursor:pointer;color:var(--g2);font-weight:600;padding:6px 0}
 .szukaj .ac{margin-top:6px}
+
+/* v17: zakładki, ekran powitalny, ścieżka adresu */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.06);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);background:none;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:56px;cursor:pointer}
+.tabbar button span{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7}
+.tabbar button.on{color:var(--g);background:#eef4ec}
+.tabbar button.on span{filter:none;opacity:1}
+@media (min-width:700px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:560px;border:1px solid var(--line);border-radius:18px 18px 0 0}}
+.bc{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.bc .bk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#eef4ec;color:var(--g);font-size:28px;font-weight:700;line-height:1;cursor:pointer;padding:0 0 3px}
+.bc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-size:15px}
+.bc li{display:flex;align-items:center}
+.bc li+li::before{content:"›";color:var(--mut);margin:0 6px;font-weight:700}
+.bc li button{font:inherit;font-weight:600;color:var(--g2);background:none;border:0;padding:6px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+.bc li span{font-weight:800;color:var(--ink)}
+.welcome{text-align:center}
+.welcome .wlogo{display:block;margin:4px auto 8px}
+.welcome h2{font-size:24px;line-height:1.2;margin:0 0 8px}
+.welcome p{margin:0 0 14px}
+.btn.wide{width:100%}
+.startMoj{background:#f3f8f1;border-radius:14px;padding:12px 14px;margin:0 0 14px;text-align:left}
+.startMoj p{margin:0 0 6px}
+.kroki{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.kroki li{display:flex;gap:12px;align-items:center}
+.kroki .ki{flex:none;width:48px;height:48px;border-radius:14px;background:#f3f8f1;display:flex;align-items:center;justify-content:center;font-size:26px}
+.kroki b{display:block}.kroki small{color:var(--mut)}
+.frakcje{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.frakcje li{display:flex;align-items:center;gap:10px;font-weight:600;background:#f7f9f5;border-radius:12px;padding:8px 10px}
+.frakcje li span{font-size:24px}
+.inst{margin:0;padding-left:20px}.inst li{margin:4px 0}
+.help h2{margin-top:0}
