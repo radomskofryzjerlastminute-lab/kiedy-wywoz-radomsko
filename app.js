@@ -19,7 +19,7 @@
   var DNI_K = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
 
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false, KAWA = null, remOpen = false;
+  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false, KAWA = null, remOpen = false, lvl = null;
   // Przypomnienia w kalendarzu (TRIGGER względem północy dnia wywozu)
   var KIEDY = [
     { v: "-PT6H", t: "Dzień wcześniej o 18:00" },
@@ -140,14 +140,78 @@
   }
   function choose(s) {
     $("ulica").value = s.n;
-    $("podp").hidden = true;
+    $("podp").hidden = true; $("szukaj").open = false;
     cur = s;
+    showPick();
     ls("smieci_ulica", s.n);
     var needNr = needsNumber(s);
     $("nrBox").hidden = !needNr;
     if (!needNr) { $("numer").value = ""; ls("smieci_nr", null); }
     render();
   }
+
+  // ---- wybór gminy / miejscowości / ulicy kafelkami ----
+  function pcmp(a, b) { return a.localeCompare(b, "pl"); }
+  function letterOf(n) { var c = n.charAt(0).toUpperCase(); return /\d/.test(c) ? "1–9" : c; }
+  function groups() {
+    // wieś -> { self: miejsce bez ulicy, st: [miejsca z ulicą] }
+    var g = {};
+    places().forEach(function (p) {
+      var i = p.n.indexOf(", "), v = i > 0 ? p.n.slice(0, i) : p.n;
+      g[v] = g[v] || { self: null, st: [] };
+      if (i > 0) g[v].st.push(p); else g[v].self = p;
+    });
+    return g;
+  }
+  function tile(label, attr, more) {
+    return '<li><button type="button" ' + attr + ">" + esc(label) + (more ? ' <span class="more" aria-hidden="true">›</span>' : "") + "</button></li>";
+  }
+  function buildTiles() {
+    var h = "", lbl;
+    if (GM.typ === "ulica") {
+      var pl = places().slice().sort(function (a, b) { return pcmp(a.n, b.n); });
+      if (!lvl) {
+        var L = [];
+        pl.forEach(function (p) { var c = letterOf(p.n); if (L.indexOf(c) < 0) L.push(c); });
+        L.sort(pcmp);
+        h = L.map(function (c) { return tile(c, 'data-lvl="' + esc(c) + '"'); }).join("");
+        lbl = "Pierwsza litera ulicy";
+      } else {
+        h = pl.filter(function (p) { return letterOf(p.n) === lvl; }).map(function (p) { return tile(p.n, 'data-pl="' + DATA.places.indexOf(p) + '"'); }).join("");
+        lbl = "Wybierz ulicę";
+      }
+    } else {
+      var g = groups(), V = Object.keys(g).sort(pcmp);
+      if (!lvl || !g[lvl]) {
+        lvl = null;
+        h = V.map(function (v) {
+          var x = g[v];
+          return x.st.length ? tile(v, 'data-lvl="' + esc(v) + '"', true) : tile(v, 'data-pl="' + DATA.places.indexOf(x.self) + '"');
+        }).join("");
+        lbl = "Wybierz miejscowość";
+      } else {
+        var x = g[lvl];
+        if (x.self) h += tile(lvl + " – bez ulicy / pozostałe", 'data-pl="' + DATA.places.indexOf(x.self) + '"');
+        h += x.st.sort(function (a, b) { return pcmp(a.n, b.n); }).map(function (p) { return tile(p.n.slice(lvl.length + 2), 'data-pl="' + DATA.places.indexOf(p) + '"'); }).join("");
+        lbl = "Wybierz ulicę";
+      }
+    }
+    $("ptiles").className = "gtiles" + (GM.typ === "ulica" && !lvl ? " letters" : "");
+    $("ptiles").innerHTML = h;
+    $("lblUl").textContent = lbl;
+    $("crumb2").hidden = !lvl;
+    $("lvlNazwa").textContent = lvl ? (GM.typ === "ulica" ? "Ulice na literę " + lvl : lvl) : "";
+  }
+  function showStage() {
+    $("krokGm").hidden = !!GM; $("pick").hidden = !GM;
+    if (!GM) { $("wynik").hidden = true; if (KAWA) KAWA.hidden = true; }
+  }
+  function showPick() {
+    $("wybor").hidden = !!cur; $("picked").hidden = !cur;
+    if (cur) $("pickedNazwa").textContent = cur.n;
+    else buildTiles();
+  }
+  function goTop(el) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { } }
 
   // ---- UI: wynik ----
   function render() {
@@ -172,7 +236,7 @@
     }
 
     if (!Object.keys(fr).length) {
-      h += '<div class="card warn">Dla tego numeru nie ma terminów w harmonogramie. Sprawdź numer domu albo zapytaj firmę odbierającą odpady: <a href="' + telHref(GM.tel) + '">' + esc(GM.tel) + "</a>.</div>";
+      h += '<div class="card warn">Dla tego numeru nie ma terminów w harmonogramie. Sprawdź numer domu albo zapytaj w urzędzie gminy.</div>';
       box.innerHTML = h; box.hidden = false; return;
     }
 
@@ -186,7 +250,7 @@
       h += '<ul class="chips">' + byDay[d0].map(function (f) { return chip(f); }).join("") + "</ul>";
       if (n0 <= 1) h += '<p class="tip">' + (n0 === 0 ? "Pojemniki i worki muszą stać przed posesją do " + esc(GM.godz) + "." : "Wystaw wieczorem albo jutro rano – do " + esc(GM.godz) + ".") + "</p>";
       var gNext = (fr.gabaryty || []).filter(function (d) { return d > t; })[0];
-      if (gNext && diff(t, gNext) === 1) h += '<p class="tip gold">Jutro można oddać gabaryty – zgłoś je dziś do 14:00: <a href="' + telHref(GM.tel) + '">' + esc(GM.tel) + "</a></p>";
+      if (gNext && diff(t, gNext) === 1) h += '<p class="tip gold">Jutro odbiór gabarytów' + (/zgłosz/.test(GM.gab || "") ? " – zgłoś je dziś do 14:00." : ".") + "</p>";
       h += "</div>";
     }
 
@@ -197,7 +261,8 @@
 
     // kafelki rodzajów
     h += '<div class="tiles">';
-    FR.forEach(function (f) {
+    var nxOf = function (f) { return (fr[f.k] || []).filter(function (d) { return d >= t; })[0] || "9999"; };
+    FR.slice().sort(function (a, b) { var x = fr[a.k] ? nxOf(a) : "99999", y = fr[b.k] ? nxOf(b) : "99999"; return x < y ? -1 : x > y ? 1 : 0; }).forEach(function (f) {
       var list = fr[f.k];
       if (!list) {
         if (f.k === "gabaryty" || f.k === "popiol" && GM.id !== "radomsko") return;
@@ -243,7 +308,7 @@
     });
     h += "</ul>";
     if (days.length > 6) h += '<button type="button" class="btn ghost wide" id="allBtn">' + (showAll ? "Pokaż mniej" : "Pokaż wszystkie terminy (" + days.length + ")") + "</button>";
-    h += '<p class="muted small">Źródło: <a target="_blank" rel="noopener" href="' + esc(GM.zrodlo) + '">harmonogram ' + esc(GM.firma) + " / " + esc(GM.n) + "</a>. Pytania o odbiór: " + esc(GM.firma) + ", tel. <a href=\"" + telHref(GM.tel) + '">' + esc(GM.tel) + "</a>.</p>";
+    h += '<p class="muted small">Dane: harmonogram ' + esc(GM.n) + " (odbiór: " + esc(GM.firma) + ").</p>";
     if (CFG.zglosMail) h += '<details class="zgl"><summary>✉️ Coś się nie zgadza? Zgłoś błąd</summary>' +
       '<label class="lbl" for="zglTxt">Co jest nie tak?</label>' +
       '<textarea id="zglTxt" rows="3" placeholder="np. 14 grudnia nie przyjechali po segregowane"></textarea>' +
@@ -361,17 +426,19 @@
 
   // ---- gmina i rodzaj zabudowy ----
   function setGmina(id, keep) {
-    GM = DATA.gminy.filter(function (g) { return g.id === id; })[0] || DATA.gminy[0];
-    $("gmina").value = GM.id;
+    GM = DATA.gminy.filter(function (g) { return g.id === id; })[0] || null;
+    if (!GM) { cur = null; lvl = null; ls("smieci_gm", null); showStage(); return; }
     ls("smieci_gm", GM.id);
+    $("gmNazwa").textContent = GM.n;
+    if (!keep) lvl = null;
     $("seg").hidden = !GM.bloki;
-    $("lblUl").textContent = GM.typ === "ulica" ? "Twoja ulica" : "Miejscowość lub ulica";
     $("ulica").placeholder = GM.typ === "ulica" ? "Zacznij pisać, np. Kościuszki" : "Zacznij pisać, np. " + (places()[0] ? places()[Math.min(3, places().length - 1)].n.split(",")[0] : "");
     $("gmUwaga").hidden = !GM.uwaga; $("gmUwaga").textContent = GM.uwaga || "";
     if (!keep) {
       cur = null; $("ulica").value = ""; $("numer").value = ""; $("nrBox").hidden = true; $("podp").hidden = true;
       ls("smieci_ulica", null); ls("smieci_nr", null);
     }
+    showStage(); showPick();
     setTyp(GM.bloki ? (ls("smieci_typ") === "blok" ? "blok" : "dom") : "dom");
   }
   function setTyp(v) {
@@ -395,14 +462,26 @@
     showAkt();
     if (CFG.zglosMail) { var zf = $("zglFoot"); zf.hidden = false; zf.querySelector("a").onclick = function (e) { e.preventDefault(); zglos(""); }; }
 
-    var sel = $("gmina");
-    sel.innerHTML = DATA.gminy.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.n) + "</option>"; }).join("") +
-      (WKROTCE.length ? '<optgroup label="Wkrótce">' + WKROTCE.map(function (n) { return "<option disabled>" + esc(n) + " – wkrótce</option>"; }).join("") + "</optgroup>" : "");
-    sel.onchange = function () { setGmina(sel.value); $("ulica").focus(); };
+    // gmina: kafelki i mapa (linki prowadzą też do stron gmin – dla Google)
+    $("krokGm").addEventListener("click", function (ev) {
+      var a = ev.target.closest("[data-gm]"); if (!a) return;
+      ev.preventDefault(); setGmina(a.getAttribute("data-gm")); goTop($("pick"));
+    });
+    $("backGm").onclick = function () { cur = null; lvl = null; ls("smieci_ulica", null); ls("smieci_nr", null); setGmina(null); goTop($("krokGm")); };
+    $("backLvl").onclick = function () { lvl = null; buildTiles(); };
+    $("zmienAdr").onclick = function () {
+      cur = null; ls("smieci_ulica", null); ls("smieci_nr", null); $("ulica").value = ""; $("numer").value = ""; $("nrBox").hidden = true;
+      showPick(); render(); goTop($("pick"));
+    };
+    $("ptiles").addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-lvl")) { lvl = b.getAttribute("data-lvl"); buildTiles(); goTop($("pick")); return; }
+      choose(DATA.places[+b.getAttribute("data-pl")]); goTop($("pick"));
+    });
 
     [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.onclick = function () { setTyp(b.getAttribute("data-typ")); }; });
     var inp = $("ulica"), ul = $("podp");
-    inp.addEventListener("input", function () { cur = null; $("nrBox").hidden = true; render(); suggest(); });
+    inp.addEventListener("input", function () { if (cur) { cur = null; showPick(); } $("nrBox").hidden = true; render(); suggest(); });
     inp.addEventListener("focus", function () { if (inp.value && !cur) suggest(); });
     inp.addEventListener("keydown", function (ev) {
       var items = ul.querySelectorAll("li[data-i]"), hl = ul.querySelector("li.hl"), i = [].indexOf.call(items, hl);
@@ -426,9 +505,10 @@
     });
 
     var q = new URLSearchParams(location.search);
-    var gmId = q.get("gmina") || (q.get("ulica") ? "radomsko" : ls("smieci_gm")) || "radomsko";
+    var gmId = q.get("gmina") || (q.get("ulica") ? "radomsko" : ls("smieci_gm"));
     var sName = q.get("ulica") || ls("smieci_ulica"), sNr = q.get("nr") || ls("smieci_nr") || "";
     setGmina(gmId, true);
+    if (!GM) return;
     if (q.get("ulica") && GM.bloki) setTyp("dom");
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
@@ -445,10 +525,11 @@
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 13), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 14), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
       DATA = d; showAkt(); $("rok").textContent = DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
+      if (!GM) return toast("Pobrano nowe terminy wywozu");
       setGmina(GM.id, true);
       if (nm) { var s = findPlace(nm); if (s) { $("numer").value = nr; choose(s); } }
       toast("Pobrano nowe terminy wywozu");
@@ -457,6 +538,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 13), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 14), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
