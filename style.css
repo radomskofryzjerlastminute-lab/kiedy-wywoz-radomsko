@@ -76,3 +76,8 @@ input[type=text]:focus{border-color:var(--g2)}
 .rem select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;margin:4px 0 8px}
 .rem input[type=checkbox]{width:20px;height:20px;accent-color:var(--g)}
 .rem .lbl{margin-top:6px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.plist a{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px;background:#f8faf6}
+.h1page{font-size:24px;margin:0 0 8px;line-height:1.2}
+.h1like{font-size:24px;margin:0;font-weight:800}
+main>section.card .btn{display:inline-flex;width:auto}
