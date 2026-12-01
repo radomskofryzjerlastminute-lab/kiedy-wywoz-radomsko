@@ -153,7 +153,7 @@
   function render() {
     var box = $("wynik");
     if (!cur || (GM.bloki && typ !== "dom")) {
-      if (KAWA) $("pick").parentNode.insertBefore(KAWA, $("pick").nextSibling);
+      if (KAWA) KAWA.hidden = true; // kawa dopiero po sprawdzeniu wywozu
       box.hidden = true; box.innerHTML = ""; return;
     }
     var t = today(), nr = $("numer").value.trim();
@@ -242,7 +242,7 @@
     h += "</div>";
 
     box.innerHTML = h; box.hidden = false;
-    if (KAWA) { var lastCard = box.lastElementChild; box.insertBefore(KAWA, lastCard); }
+    if (KAWA) { var lastCard = box.lastElementChild; box.insertBefore(KAWA, lastCard); KAWA.hidden = false; }
     var ib = $("icsBtn"); if (ib) ib.onclick = function () { downloadIcs(fr, t); };
     var rem = $("rem");
     if (rem) {
@@ -345,7 +345,7 @@
 
   function init() {
     if (CFG.kawaUrl) {
-      KAWA = $("kawa"); KAWA.hidden = false; $("kawaBtn").href = CFG.kawaUrl;
+      KAWA = $("kawa"); KAWA.hidden = true; $("kawaBtn").href = CFG.kawaUrl;
       if (CFG.kawaQr) { $("kawaQr").src = CFG.kawaQr; $("kawaQr").hidden = false; }
       if (CFG.kawaNazwa) $("kawaNazwa").textContent = "buycoffee.to/" + CFG.kawaNazwa + " · BLIK lub karta. Nie musisz podawać prawdziwego imienia i nazwiska – wystarczy pseudonim.";
     }
@@ -390,6 +390,6 @@
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 9)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 10)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
