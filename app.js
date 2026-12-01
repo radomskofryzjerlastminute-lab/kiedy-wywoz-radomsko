@@ -12,7 +12,7 @@
   ];
   var FRK = {}; FR.forEach(function (f) { FRK[f.k] = f; });
   // Gminy, dla których harmonogram jeszcze nie jest wpisany (pokazujemy jako „wkrótce”)
-  var WKROTCE = ["Dobryszyce", "Gidle", "Kodrąb", "Lgota Wielka", "Ładzice", "Przedbórz", "Wielgomłyny", "Żytno"];
+  var WKROTCE = [];
   var MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
   var MIES_M = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
   var DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
@@ -202,7 +202,7 @@
       var sub = f.k === "gabaryty" ? GM.gab : f.s;
       var nx = list.filter(function (d) { return d >= t; })[0];
       h += '<div class="tile" style="--c:' + f.c + '"><span class="ti" aria-hidden="true">' + f.ic + "</span><div><b>" + f.n + "</b><small>" + esc(sub) + "</small>" +
-        (nx ? '<span class="nx">' + longDate(nx) + " · " + inDays(nx, t) + "</span>" : '<span class="nx muted">brak kolejnych terminów w ' + DATA.rok + "</span>") + "</div></div>";
+        (nx ? '<span class="nx">' + longDate(nx) + " · " + inDays(nx, t) + "</span>" : '<span class="nx muted">brak kolejnych terminów w harmonogramie</span>') + "</div></div>";
     });
     h += "</div>";
 
@@ -233,11 +233,11 @@
     h += '<ul class="days">';
     shown.forEach(function (d) {
       var x = dt(d), m = x.getMonth();
-      if (showAll && m !== lastM) { h += '<li class="mh">' + MIES_M[m] + "</li>"; lastM = m; }
+      if (showAll && m !== lastM) { h += '<li class="mh">' + MIES_M[m] + (x.getFullYear() !== dt(t).getFullYear() ? " " + x.getFullYear() : "") + "</li>"; lastM = m; }
       h += '<li><span class="dd"><b>' + x.getDate() + "</b><small>" + DNI_K[x.getDay()] + '</small></span><ul class="chips sm">' + byDay[d].map(function (f) { return chip(f); }).join("") + "</ul></li>";
     });
     h += "</ul>";
-    if (days.length > 6) h += '<button type="button" class="btn ghost wide" id="allBtn">' + (showAll ? "Pokaż mniej" : "Pokaż wszystkie terminy do końca roku (" + days.length + ")") + "</button>";
+    if (days.length > 6) h += '<button type="button" class="btn ghost wide" id="allBtn">' + (showAll ? "Pokaż mniej" : "Pokaż wszystkie terminy (" + days.length + ")") + "</button>";
     h += '<p class="muted small">Źródło: <a target="_blank" rel="noopener" href="' + esc(GM.zrodlo) + '">harmonogram ' + esc(GM.firma) + " / " + esc(GM.n) + "</a>. Pytania o odbiór: " + esc(GM.firma) + ", tel. <a href=\"" + telHref(GM.tel) + '">' + esc(GM.tel) + "</a>.</p>";
     h += "</div>";
 
@@ -354,7 +354,7 @@
 
     var sel = $("gmina");
     sel.innerHTML = DATA.gminy.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.n) + "</option>"; }).join("") +
-      '<optgroup label="Wkrótce">' + WKROTCE.map(function (n) { return "<option disabled>" + esc(n) + " – wkrótce</option>"; }).join("") + "</optgroup>";
+      (WKROTCE.length ? '<optgroup label="Wkrótce">' + WKROTCE.map(function (n) { return "<option disabled>" + esc(n) + " – wkrótce</option>"; }).join("") + "</optgroup>" : "");
     sel.onchange = function () { setGmina(sel.value); $("ulica").focus(); };
 
     [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.onclick = function () { setTyp(b.getAttribute("data-typ")); }; });
@@ -390,6 +390,6 @@
     if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
   }
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 4)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 5)).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();

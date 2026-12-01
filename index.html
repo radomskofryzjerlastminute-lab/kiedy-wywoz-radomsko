@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -74,8 +74,9 @@
     <h3>Skąd są terminy?</h3>
     <p>Z harmonogramów publikowanych przez gminy i firmy odbierające odpady (PGK Radomsko, FCC Polska).
     Link do źródła jest pod terminami. Przepisaliśmy je starannie, ale w razie wątpliwości rozstrzyga harmonogram przewoźnika.</p>
-    <h3>Mojej gminy nie ma</h3>
-    <p>Kolejne gminy powiatu dodajemy po kolei – są na liście jako „wkrótce”.</p>
+    <h3>Mojej miejscowości nie ma</h3>
+    <p>Są wszystkie gminy powiatu radomszczańskiego. Jeśli nie znajdujesz swojej wsi lub ulicy, sprawdź, czy wybrana jest właściwa gmina,
+    i wpisz początek nazwy. Część gmin ma harmonogram tylko od połowy roku – tak jak opublikował go przewoźnik.</p>
     <h3>Jak dostać przypomnienie?</h3>
     <p>Wybierz ulicę i naciśnij <b>„Dodaj do kalendarza”</b>. Telefon zapisze wszystkie terminy do końca roku z przypomnieniem.
     W <b>„Ustaw przypomnienie”</b> wybierzesz godzinę (np. dzień wcześniej o 20:00 albo rano w dniu wywozu) i rodzaje odpadów.
@@ -102,8 +103,8 @@
   <p id="kontakt"></p>
 </footer>
 
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>
 if ("serviceWorker" in navigator) {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {}); });
