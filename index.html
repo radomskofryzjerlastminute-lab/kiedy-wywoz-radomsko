@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="top">
@@ -118,13 +118,26 @@
   Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.<span id="akt"></span></p>
   <p id="zglFoot" hidden><a href="#">✉️ Zgłoś błąd w terminach albo brak ulicy</a></p>
   <p id="kontakt"></p>
+  <p class="small">Wersja aplikacji: 13</p>
 </footer>
 
-<script src="config.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="app.js?v=13"></script>
 <script>
+// Automatyczna aktualizacja aplikacji: przy każdym powrocie do niej sprawdzamy, czy na serwerze jest nowa wersja.
+// Gdy jest – strona sama się przeładowuje (raz), bez czyszczenia pamięci i reinstalacji.
 if ("serviceWorker" in navigator) {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {}); });
+  var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadCtrl || reloaded) return; reloaded = true; location.reload();
+  });
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      function upd() { reg.update().catch(function () {}); }
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") upd(); });
+      setInterval(upd, 30 * 60 * 1000);
+    }).catch(function () {});
+  });
 }
 </script>
 </body>
