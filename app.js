@@ -19,7 +19,7 @@
   var DNI_K = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
 
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = null, GM = null, cur = null, typ = "dom", showAll = false, KAWA = null, remOpen = false, lvl = null, VIEW = "start", depth = 0;
+  var DATA = null, GM = null, cur = null, showAll = false, KAWA = null, remOpen = false, lvl = null, VIEW = "start", depth = 0;
   // Przypomnienia w kalendarzu (TRIGGER względem północy dnia wywozu)
   var KIEDY = [
     { v: "-PT6H", t: "Dzień wcześniej o 18:00" },
@@ -132,7 +132,7 @@
     var list = a.concat(b).slice(0, 10);
     if (!list.length) {
       ul.innerHTML = '<li class="none">Nie ma takiej ' + (GM.typ === "ulica" ? "ulicy" : "miejscowości ani ulicy") + " w harmonogramie " +
-        esc(GM.n.replace("Gmina ", "gminy ").replace("Miasto ", "miasta ")) + "." + (GM.bloki ? " Mieszkasz w bloku? Wybierz „Blok” u góry." : " Sprawdź, czy wybrana jest właściwa gmina.") + "</li>";
+        esc(GM.n.replace("Gmina ", "gminy ").replace("Miasto ", "miasta ")) + ". Sprawdź, czy wybrana jest właściwa gmina.</li>";
     } else {
       ul.innerHTML = list.map(function (s, i) { return '<li role="option" tabindex="-1" data-i="' + DATA.places.indexOf(s) + '"' + (i === 0 ? ' class="hl"' : "") + ">" + esc(s.n) + "</li>"; }).join("");
     }
@@ -206,6 +206,7 @@
   }
   function showPick() {
     $("wybor").hidden = !!cur;
+    if (GM && GM.blokGab) $("blokInfo").hidden = !!cur;
     if (!cur) buildTiles();
     buildCrumbs();
   }
@@ -227,7 +228,7 @@
       L.map(function (c, i) {
         var last = i === L.length - 1;
         return "<li>" + (last ? '<span aria-current="page">' + esc(c.t) + "</span>" : '<button type="button" data-to="' + c.to + '"' + (c.v ? ' data-v="' + esc(c.v) + '"' : "") + ">" + esc(c.t) + "</button>") + "</li>";
-      }).join("") + "</ol>";
+      }).join("") + "</ol>" + '<button type="button" class="toMap" data-to="gm">🗺️ Mapa</button>';
   }
   // ---- widoki (zakładki) i historia: przycisk „wstecz” telefonu cofa o jeden krok ----
   function snap() { return { v: VIEW, gm: GM ? GM.id : null, lvl: lvl, pl: cur ? cur.n : null }; }
@@ -273,7 +274,7 @@
   // ---- UI: wynik ----
   function render() {
     var box = $("wynik");
-    if (!cur || (GM.bloki && typ !== "dom")) {
+    if (!cur) {
       if (KAWA) KAWA.hidden = true; // kawa dopiero po sprawdzeniu wywozu
       box.hidden = true; box.innerHTML = ""; return;
     }
@@ -285,11 +286,10 @@
     var h = "";
 
     if (sc.warn) {
-      var pdfs = GM.pdf ? Object.keys(GM.pdf).map(function (k) { return '<a target="_blank" rel="noopener" href="' + esc(GM.pdf[k]) + '">' + esc(k.toLowerCase()) + "</a>"; }).join(", ") : "";
       var msg = sc.warn === "all" ? "Ta ulica ma <b>osobny harmonogram (wąski wjazd)</b>, którego tu jeszcze nie pokazujemy."
         : sc.warn === "mine" ? "Twój numer jest na liście adresów z <b>wąskim wjazdem</b> – terminy poniżej mogą być inne."
           : "Część numerów na tej ulicy (" + esc(cur.w.slice(0, 12).join(", ")) + (cur.w.length > 12 ? "…" : "") + ") ma <b>osobny harmonogram (wąski wjazd)</b>. Wpisz numer domu.";
-      h += '<div class="card warn">⚠️ ' + msg + (pdfs ? " Sprawdź PDF: " + pdfs + "." : "") + "</div>";
+      h += '<div class="card warn">⚠️ ' + msg + " Terminy dla wąskich wjazdów poda firma odbierająca odpady lub urząd.</div>";
     }
 
     if (!Object.keys(fr).length) {
@@ -493,7 +493,6 @@
     if (!GM) { cur = null; lvl = null; showStage(); return; }
     ls("smieci_gm", GM.id);
     if (!keep) lvl = null;
-    $("seg").hidden = !GM.bloki;
     $("ulica").placeholder = GM.typ === "ulica" ? "Zacznij pisać, np. Kościuszki" : "Zacznij pisać, np. " + (places()[0] ? places()[Math.min(3, places().length - 1)].n.split(",")[0] : "");
     $("gmUwaga").hidden = !GM.uwaga; $("gmUwaga").textContent = GM.uwaga || "";
     if (!keep) {
@@ -501,16 +500,21 @@
       ls("smieci_ulica", null); ls("smieci_nr", null);
     }
     showStage(); showPick();
-    setTyp(GM.bloki ? (ls("smieci_typ") === "blok" ? "blok" : "dom") : "dom");
-  }
-  function setTyp(v) {
-    typ = v;
-    [].forEach.call(document.querySelectorAll(".seg button"), function (b) {
-      var on = b.getAttribute("data-typ") === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    $("domBox").hidden = v !== "dom"; $("blokBox").hidden = v !== "blok";
-    if (GM.bloki) ls("smieci_typ", v);
+    blokInfo();
     render();
+  }
+  // Radomsko: mieszkańcy bloków pilnują tylko gabarytów i tekstyliów (reszta – altanka, zarządca)
+  function blokInfo() {
+    var box = $("blokInfo"), L = GM && GM.blokGab;
+    if (!L) { box.hidden = true; return; }
+    var t = today(), nx = L.filter(function (d) { return d >= t; });
+    box.innerHTML = '<summary>🏢 Mieszkasz w bloku?</summary>' +
+      "<p>Śmieci z altanki odbiera zarządca – nie musisz pilnować terminów. Sam wystawiasz tylko <b>meble, gabaryty, zużyty sprzęt i opony</b> (obok pojemników przy bloku); w te same dni odbierane są tekstylia i odzież.</p>" +
+      (nx.length ? '<p class="sm-k">Najbliższy odbiór gabarytów sprzed bloków: <b>' + whenLabel(nx[0], t) + "</b>, " + longDate(nx[0]) + "</p>" +
+        (nx.length > 1 ? '<p class="muted small">Kolejne: ' + nx.slice(1).map(function (d) { return longDate(d); }).join(", ") + ".</p>" : '<p class="muted small">To ostatni termin w harmonogramie na ten rok.</p>')
+        : "<p>W tym roku nie ma już terminów.</p>") +
+      '<p class="muted small">Odbiór po zgłoszeniu do firmy odbierającej odpady najpóźniej dzień wcześniej do 14:00.</p>';
+    box.hidden = !!cur;
   }
 
   function init() {
@@ -553,7 +557,6 @@
       choose(DATA.places[+b.getAttribute("data-pl")]); push(); goTop();
     });
 
-    [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.onclick = function () { setTyp(b.getAttribute("data-typ")); }; });
     var inp = $("ulica"), ul = $("podp");
     inp.addEventListener("input", function () { if (cur) { cur = null; $("wybor").hidden = false; buildCrumbs(); } $("nrBox").hidden = true; render(); suggest(); });
     inp.addEventListener("focus", function () { if (inp.value && !cur) suggest(); });
@@ -583,7 +586,6 @@
     var sName = q.get("ulica") || ls("smieci_ulica"), sNr = q.get("nr") || ls("smieci_nr") || "";
     setGmina(gmId, true);
     if (GM) {
-      if (q.get("ulica") && GM.bloki) setTyp("dom");
       if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
     }
     // pierwsza wizyta: ekran powitalny; z zapisanym adresem lub linkiem: od razu terminy
@@ -603,7 +605,7 @@
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 19), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 21), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
       DATA = d; showAkt(); $("rok").textContent = DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
@@ -616,6 +618,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 19), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 21), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();

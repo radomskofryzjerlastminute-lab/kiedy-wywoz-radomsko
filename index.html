@@ -21,7 +21,7 @@
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <header class="top">
@@ -43,6 +43,15 @@
     <div id="startMoj" class="startMoj" hidden></div>
     <button type="button" class="btn wide" id="startGo">Sprawdź swoje terminy →</button>
   </section>
+  <section class="card install" id="instCard">
+    <h2 class="h2">📲 Miej terminy zawsze pod ręką</h2>
+    <p>Zainstaluj aplikację na telefonie – otworzysz ją jednym dotknięciem z ekranu głównego, jak każdą inną. Za darmo, bez logowania i bez sklepu z aplikacjami.</p>
+    <button type="button" class="btn wide gold" id="instBtn" hidden>Zainstaluj aplikację</button>
+    <ul class="inst" id="instHow">
+      <li><b>Android:</b> menu ⋮ w przeglądarce → <i>Zainstaluj aplikację</i> lub <i>Dodaj do ekranu głównego</i></li>
+      <li><b>iPhone:</b> przycisk Udostępnij <span aria-hidden="true">⎋</span> → <i>Do ekranu początkowego</i></li>
+    </ul>
+  </section>
   <section class="card">
     <h2 class="h2">Jak to działa?</h2>
     <ol class="kroki">
@@ -61,14 +70,6 @@
       <li><span aria-hidden="true">🛋️</span>Gabaryty</li>
     </ul>
   </section>
-  <section class="card">
-    <h2 class="h2">Za darmo, bez logowania</h2>
-    <p>Strona działa jak aplikacja. Dodaj ją do ekranu głównego telefonu:</p>
-    <ul class="inst">
-      <li><b>Android:</b> menu ⋮ w przeglądarce → <i>Dodaj do ekranu głównego</i></li>
-      <li><b>iPhone:</b> przycisk Udostępnij → <i>Do ekranu początkowego</i></li>
-    </ul>
-  </section>
 </div>
 
 <div class="view" id="vTerminy" hidden>
@@ -80,11 +81,6 @@
 
   <section class="card" id="pick" hidden>
     <nav class="bc" id="bc" aria-label="Twój adres"></nav>
-    <div class="seg" id="seg" role="tablist" aria-label="Rodzaj zabudowy">
-      <button type="button" class="on" data-typ="dom" role="tab" aria-selected="true">🏠 Dom</button>
-      <button type="button" data-typ="blok" role="tab" aria-selected="false">🏢 Blok</button>
-    </div>
-
     <div id="domBox">
       <div id="wybor">
         <p class="lbl" id="lblUl">Wybierz miejscowość</p>
@@ -103,16 +99,7 @@
         <input id="numer" type="text" inputmode="text" placeholder="np. 12A" autocomplete="off">
       </div>
     </div>
-    <div id="blokBox" hidden>
-      <p>W blokach pojemniki wystawia zarządca lub spółdzielnia, a terminy zależą od numeru budynku.
-      Harmonogramy dla bloków znajdziesz w plikach urzędu:</p>
-      <ul class="links">
-        <li><a target="_blank" rel="noopener" href="https://www.radomsko.pl/media/attachments/2026/01/01/5.-harmonogram-wywozu-odpadow-zmieszanych---zabudowa-wielolokalowa.pdf">Zmieszane – bloki (PDF)</a></li>
-        <li><a target="_blank" rel="noopener" href="https://www.radomsko.pl/media/attachments/2026/01/01/6.-harmonogram-wywozu-selektywnej-zbiorki-odpadow-papier-szklo-tworzywa-sztuczne---zabudowa-wielolokalowa.pdf">Segregowane – bloki (PDF)</a></li>
-        <li><a target="_blank" rel="noopener" href="https://www.radomsko.pl/media/attachments/2026/01/01/7.-harmonogram-wywozu-selektywnej-zbiorki-bioodpadow-i-odpadow-zielonych---zabudowa-wielolokalowa.pdf">Bio – bloki (PDF)</a></li>
-        <li><a target="_blank" rel="noopener" href="https://www.radomsko.pl/media/attachments/2026/01/01/8.-harmonogram-wywozu-mebli-odpadow-wielkogabarytowych-zuzytego-sprzetu-elektrycznego-zuzytych-opon-oraz-tekstyliow-i-odziezy---wielolokalowa.pdf">Gabaryty i tekstylia – bloki (PDF)</a></li>
-      </ul>
-    </div>
+    <details class="blokInfo" id="blokInfo" hidden></details>
   </section>
 
   <section id="wynik" hidden></section>
@@ -121,7 +108,7 @@
     <img id="kawaQr" class="kqr" alt="Kod QR do BuyCoffee" width="112" height="112" hidden>
     <div class="ctext">
       <h2>Przydaje się? Postaw kawę ☕</h2>
-      <p>Strona jest darmowa i bez reklam. Kawa pomaga co roku aktualizować harmonogramy.</p>
+      <p>Strona jest darmowa i bez reklam. Twoja kawa pozwala <b>na bieżąco aktualizować terminy</b> i tworzyć <b>kolejne darmowe aplikacje</b>, które ułatwią życie mieszkańcom – a Ty dostaniesz do nich dostęp jako jeden z pierwszych.</p>
       <a id="kawaBtn" class="btn gold" target="_blank" rel="noopener" href="#">Postaw kawę ↗</a>
       <small id="kawaNazwa"></small>
     </div>
@@ -166,7 +153,9 @@
     <p>Gruz, płytki, karton-gips czy styropian budowlany oddasz bezpłatnie w PSZOK swojej gminy (dla Radomska: Płoszów, ul. Jeżynowa 40).</p>
     <h3>Wąski wjazd</h3>
     <p>Adresy z utrudnionym dojazdem mają osobne terminy. W gminach wpisz numer domu – jeśli jest na liście, pokażemy jego terminy.
-    W Radomsku na razie pokazujemy ostrzeżenie i harmonogram w PDF.</p>
+    W Radomsku na razie pokazujemy ostrzeżenie – terminy dla takich adresów poda firma odbierająca odpady lub urząd.</p>
+    <h3>Mieszkam w bloku</h3>
+    <p>W blokach śmieci wyrzucasz do altanki, a pojemniki opróżnia zarządca – nie musisz pilnować terminów. W Radomsku po wybraniu miasta pokazujemy terminy odbioru mebli i gabarytów sprzed bloków („🏢 Mieszkasz w bloku?”).</p>
     <h3>Czy terminy same się aktualizują?</h3>
     <p>Tak. Gdy gmina opublikuje zmiany albo harmonogram na nowy rok, wprowadzamy je na stronę, a aplikacja pobiera je sama przy kolejnym otwarciu – nie trzeba nic instalować ponownie.
     Jeśli dodałeś terminy do kalendarza, po zmianie harmonogramu dodaj kalendarz jeszcze raz.</p>
@@ -180,12 +169,16 @@
   Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.<span id="akt"></span></p>
   <p id="zglFoot" hidden><a href="#">✉️ Zgłoś błąd w terminach albo brak ulicy</a></p>
   <p id="kontakt"></p>
-  <p class="small">Wersja aplikacji: 19</p>
+  <p class="small">Wersja aplikacji: 21</p>
 </div>
 </div>
 </main>
 
 
+<div class="upd" id="upd" role="status" hidden>
+  <span>🔄 Jest nowa wersja aplikacji</span>
+  <button type="button" class="btn gold" id="updBtn">Aktualizuj</button>
+</div>
 <nav class="tabbar" aria-label="Nawigacja">
   <button type="button" data-v="start"><span aria-hidden="true">🏠</span>Start</button>
   <button type="button" data-v="t"><span aria-hidden="true">🗓️</span>Terminy</button>
@@ -193,11 +186,35 @@
   <button type="button" data-v="pomoc"><span aria-hidden="true">❓</span>Pomoc</button>
 </nav>
 
-<script src="config.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="config.js?v=21"></script>
+<script src="app.js?v=21"></script>
 <script>
-// Automatyczna aktualizacja aplikacji: przy każdym powrocie do niej sprawdzamy, czy na serwerze jest nowa wersja.
-// Gdy jest – strona sama się przeładowuje (raz), bez czyszczenia pamięci i reinstalacji.
+// ---- Wersja aplikacji ----
+// Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
+var APP_VER = 21;
+var REG = null;
+function aktualizuj() {
+  var b = document.getElementById("updBtn"); if (b) { b.disabled = true; b.textContent = "Aktualizuję…"; }
+  var done = function () { location.replace(location.pathname + "?u=" + Date.now() + location.hash); };
+  var p = [];
+  if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+  if (REG) p.push(REG.update().catch(function () {}));
+  Promise.all(p).then(done, done);
+  setTimeout(done, 4000);
+}
+function sprawdzWersje() {
+  fetch("wersja.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && +j.v > APP_VER) document.getElementById("upd").hidden = false;
+  }).catch(function () {});
+}
+document.getElementById("updBtn").onclick = aktualizuj;
+addEventListener("load", function () { setTimeout(sprawdzWersje, 2000); });
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sprawdzWersje(); });
+setInterval(sprawdzWersje, 20 * 60 * 1000);
+// usuń ?u= z adresu po aktualizacji
+if (/[?&]u=\d+/.test(location.search)) { try { history.replaceState(history.state, "", location.pathname + location.search.replace(/[?&]u=\d+/, "").replace(/^&/, "?") + location.hash); } catch (e) {} }
+
+// Service worker: praca bez internetu; nowa wersja w tle -> jednorazowe przeładowanie
 if ("serviceWorker" in navigator) {
   var hadCtrl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function () {
@@ -205,12 +222,30 @@ if ("serviceWorker" in navigator) {
   });
   addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      REG = reg;
       function upd() { reg.update().catch(function () {}); }
       document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") upd(); });
       setInterval(upd, 30 * 60 * 1000);
     }).catch(function () {});
   });
 }
+
+// ---- Instalacja aplikacji (karta na Starcie) ----
+(function () {
+  var card = document.getElementById("instCard"), btn = document.getElementById("instBtn"), ev = null;
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (standalone) { card.hidden = true; return; }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios) document.getElementById("instHow").firstElementChild.hidden = true;
+  addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); ev = e; btn.hidden = false;
+  });
+  btn.onclick = function () {
+    if (!ev) return; ev.prompt();
+    ev.userChoice.then(function () { ev = null; btn.hidden = true; });
+  };
+  addEventListener("appinstalled", function () { card.hidden = true; });
+})();
 </script>
 </body>
 </html>
