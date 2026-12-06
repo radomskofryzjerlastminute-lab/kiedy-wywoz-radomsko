@@ -165,3 +165,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .install p{margin:0 0 12px}
 .install .btn{margin-bottom:10px}
 .bc .toMap{margin-left:auto;flex:none;font:inherit;font-weight:700;font-size:14px;color:var(--g);background:#eef4ec;border:0;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+/* opłaty (v22) */
+.opl .opl-big{font-size:1.05rem;margin:.2rem 0 .5rem}.opl .opl-big b{font-size:1.6rem;color:#14532d}
+.opl-l{list-style:none;padding:0;margin:0 0 .6rem}.opl-l li{padding:.3rem 0;border-top:1px solid #e5e7eb}
+.opl-t{width:100%;border-collapse:collapse;font-size:.92rem;margin:.4rem 0}
+.opl-t th,.opl-t td{text-align:left;padding:.4rem .3rem;border-bottom:1px solid #e5e7eb;vertical-align:top}
+.opl-t thead th{font-size:.78rem;color:#4b5563;font-weight:600}.opl-t tbody th{font-weight:500}

@@ -21,7 +21,7 @@
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header class="top">
@@ -137,6 +137,9 @@
     <h3>Skąd są terminy?</h3>
     <p>Z harmonogramów publikowanych przez gminy i firmy odbierające odpady (PGK Radomsko, FCC Polska, ZOM Strach, EKOM, EKOPRO).
     Przepisaliśmy je starannie, ale w razie wątpliwości rozstrzyga harmonogram ogłoszony przez gminę.</p>
+    <h3 id="oplaty">💰 Ile kosztuje wywóz śmieci?</h3>
+    <p>Opłatę za odpady ustala każda gmina – płaci się miesięcznie od każdej osoby mieszkającej w domu. W całej gminie (we wszystkich wsiach i na wszystkich ulicach) stawka jest taka sama.</p>
+    <div id="oplTab"></div>
     <h3>Mojej miejscowości nie ma</h3>
     <p>Są wszystkie gminy powiatu radomszczańskiego oraz gminy Kłomnice i Kruszyna. Jeśli nie znajdujesz swojej wsi lub ulicy, sprawdź, czy wybrana jest właściwa gmina,
     albo użyj „Wolisz wpisać nazwę?” i wpisz początek nazwy. Część gmin ma harmonogram tylko od połowy roku – tak jak opublikował go przewoźnik.</p>
@@ -169,7 +172,7 @@
   Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.<span id="akt"></span></p>
   <p id="zglFoot" hidden><a href="#">✉️ Zgłoś błąd w terminach albo brak ulicy</a></p>
   <p id="kontakt"></p>
-  <p class="small">Wersja aplikacji: 21</p>
+  <p class="small">Wersja aplikacji: 22</p>
 </div>
 </div>
 </main>
@@ -186,12 +189,12 @@
   <button type="button" data-v="pomoc"><span aria-hidden="true">❓</span>Pomoc</button>
 </nav>
 
-<script src="config.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="app.js?v=22"></script>
 <script>
 // ---- Wersja aplikacji ----
 // Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
-var APP_VER = 21;
+var APP_VER = 22;
 var REG = null;
 function aktualizuj() {
   var b = document.getElementById("updBtn"); if (b) { b.disabled = true; b.textContent = "Aktualizuję…"; }

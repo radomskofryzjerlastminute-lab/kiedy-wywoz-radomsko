@@ -332,6 +332,7 @@
         (nx ? '<span class="nx">' + longDate(nx) + " · " + inDays(nx, t) + "</span>" : '<span class="nx muted">brak kolejnych terminów w harmonogramie</span>') + "</div></div>";
     });
     h += "</div>";
+    h += oplCard(GM);
 
     if (days.length) {
       var P = przyp(), opts = kiedyOpts();
@@ -392,6 +393,41 @@
     var zb = $("zglBtn"); if (zb) zb.onclick = function () { zglos($("zglTxt").value); };
     var ab = $("allBtn"); if (ab) ab.onclick = function () { showAll = !showAll; render(); };
   }
+  // ---- opłata za odpady ----
+  function zl(v) { return (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0).replace(".", ",") + " zł"; }
+  function sprData() { var p = (DATA.oplSpr || "").split("-"); return p.length === 3 ? (+p[2]) + "." + p[1] + "." + p[0] : ""; }
+  function oplCard(g) {
+    var o = g && g.opl; if (!o) return "";
+    var h = '<div class="card opl"><h2 class="h2">💰 Ile płacisz za śmieci</h2>';
+    if (o.brak) {
+      h += "<p>Aktualnej stawki dla " + esc(g.n.replace("Gmina ", "gminy ")) + " nie znaleźliśmy na stronie gminy. Kwotę znajdziesz w zawiadomieniu o opłacie albo zapytasz w urzędzie gminy.</p>";
+      if (o.uw) h += '<p class="muted small">' + esc(o.uw) + "</p>";
+    } else {
+      h += '<p class="opl-big"><b>' + zl(o.st) + "</b> miesięcznie od osoby</p>";
+      h += '<ul class="opl-l">' +
+        (o.kp ? "<li>🌱 z kompostownikiem (dom jednorodzinny): <b>" + zl(o.st - o.kp) + "</b> <span class=\"muted\">(ulga " + zl(o.kp) + ")</span></li>" : "") +
+        "<li>👨‍👩‍👧‍👦 rodzina 4-osobowa: <b>" + zl(o.st * 4) + "</b> miesięcznie</li>" +
+        (o.pw ? "<li>⚠️ bez segregacji: <b>" + zl(o.pw) + "</b> od osoby</li>" : "") + "</ul>";
+      if (o.uw) h += '<p class="small">' + esc(o.uw) + "</p>";
+      h += '<p class="muted small">' + esc(o.od.charAt(0).toUpperCase() + o.od.slice(1)) + ". Według strony gminy, sprawdzone " + sprData() + ". Wiążąca jest kwota z zawiadomienia z urzędu.</p>";
+    }
+    h += '<button type="button" class="btn ghost wide" data-goopl="1">Porównaj opłaty w innych gminach</button></div>';
+    return h;
+  }
+  function oplTable() {
+    var box = $("oplTab"); if (!box || !DATA) return;
+    var rows = DATA.gminy.map(function (g) {
+      var o = g.opl || {}, n = g.id === "radomsko" ? "Radomsko – miasto" : g.id === "gradomsko" ? "Radomsko – gmina" : g.n.replace("Miasto i Gmina ", "").replace("Gmina ", "");
+      return "<tr><th scope=\"row\">" + esc(n) + "</th>" + (o.brak || !o.st ? '<td colspan="2" class="muted">brak danych na stronie gminy</td>' :
+        "<td><b>" + zl(o.st) + "</b></td><td>" + (o.kp ? zl(o.st - o.kp) : "–") + "</td>") + "</tr>";
+    }).join("");
+    box.innerHTML = '<table class="opl-t"><thead><tr><th scope="col">Gmina</th><th scope="col">od osoby / mies.</th><th scope="col">z kompostownikiem</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<p class="muted small">Stawki przy segregacji odpadów, według stron gmin – sprawdzone ' + sprData() + ". Ulga za kompostownik dotyczy domów jednorodzinnych. W razie różnic wiążące jest zawiadomienie z urzędu gminy.</p>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-goopl]"); if (!b) return;
+    setView("pomoc"); push(); var a = $("oplaty"); if (a) a.scrollIntoView();
+  });
   function chip(f) {
     var x = FRK[f];
     return '<li style="--c:' + x.c + '"><span aria-hidden="true">' + x.ic + "</span>" + x.n + (f === "gabaryty" ? " (po zgłoszeniu)" : "") + "</li>";
@@ -588,6 +624,7 @@
     if (GM) {
       if (sName) { var s = findPlace(sName); if (s) { $("numer").value = sNr; choose(s); } else { ls("smieci_ulica", null); } }
     }
+    oplTable();
     // pierwsza wizyta: ekran powitalny; z zapisanym adresem lub linkiem: od razu terminy
     setView(q.get("gmina") || q.get("ulica") || cur ? "t" : "start");
     try { history.replaceState(snap(), ""); } catch (e) { }
@@ -605,9 +642,9 @@
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 21), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 22), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
-      DATA = d; showAkt(); $("rok").textContent = DATA.rok;
+      DATA = d; showAkt(); oplTable(); $("rok").textContent = DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
       if (!GM) return toast("Pobrano nowe terminy wywozu");
       setGmina(GM.id, true);
@@ -618,6 +655,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 21), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 22), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
