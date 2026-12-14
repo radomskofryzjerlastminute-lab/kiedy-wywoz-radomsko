@@ -21,7 +21,7 @@
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <header class="top">
@@ -42,6 +42,10 @@
     <p>Sprawdź terminy odbioru odpadów dla swojej ulicy lub wsi – <b>Radomsko i 15 okolicznych gmin</b>. Ustaw przypomnienie w telefonie i nie przegap już żadnego wywozu.</p>
     <div id="startMoj" class="startMoj" hidden></div>
     <button type="button" class="btn wide" id="startGo">Sprawdź swoje terminy →</button>
+    <div class="updBar">
+      <span>🗓️ Terminy z dnia: <b class="updDate">…</b></span>
+      <button type="button" class="updBtn" data-update>🔄 Aktualizuj aplikację</button>
+    </div>
   </section>
   <section class="card install" id="instCard">
     <h2 class="h2">📲 Miej terminy zawsze pod ręką</h2>
@@ -160,7 +164,7 @@
     <h3>Mieszkam w bloku</h3>
     <p>W blokach śmieci wyrzucasz do altanki, a pojemniki opróżnia zarządca – nie musisz pilnować terminów. W Radomsku po wybraniu miasta pokazujemy terminy odbioru mebli i gabarytów sprzed bloków („🏢 Mieszkasz w bloku?”).</p>
     <h3>Czy terminy same się aktualizują?</h3>
-    <p>Tak. Gdy gmina opublikuje zmiany albo harmonogram na nowy rok, wprowadzamy je na stronę, a aplikacja pobiera je sama przy kolejnym otwarciu – nie trzeba nic instalować ponownie.
+    <p>Tak. Gdy gmina opublikuje zmiany albo harmonogram na nowy rok, wprowadzamy je na stronę, a aplikacja pobiera je sama przy kolejnym otwarciu – nie trzeba nic instalować ponownie. Możesz też stuknąć <b>„🔄 Aktualizuj aplikację”</b> na ekranie Start – obok widać, z którego dnia są terminy.
     Jeśli dodałeś terminy do kalendarza, po zmianie harmonogramu dodaj kalendarz jeszcze raz.</p>
     <h3>Znalazłem błąd</h3>
     <p>Pod terminami jest przycisk <b>„Coś się nie zgadza? Zgłoś błąd”</b> – opisz, co się nie zgadza, a e-mail uzupełni się sam (gmina, adres, data).</p>
@@ -172,7 +176,9 @@
   Dane: harmonogramy gmin i przewoźników na rok <span id="rok">2026</span>.<span id="akt"></span></p>
   <p id="zglFoot" hidden><a href="#">✉️ Zgłoś błąd w terminach albo brak ulicy</a></p>
   <p id="kontakt"></p>
-  <p class="small">Wersja aplikacji: 22</p>
+  <p>🗓️ Terminy z dnia: <b class="updDate">…</b></p>
+  <p><button type="button" class="btn ghost updFoot" data-update>🔄 Aktualizuj aplikację</button></p>
+  <p class="small">Wersja aplikacji: 24</p>
 </div>
 </div>
 </main>
@@ -189,22 +195,50 @@
   <button type="button" data-v="pomoc"><span aria-hidden="true">❓</span>Pomoc</button>
 </nav>
 
-<script src="config.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="app.js?v=24"></script>
 <script>
 // ---- Wersja aplikacji ----
 // Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
-var APP_VER = 23;
+var APP_VER = 24;
 var REG = null;
-function aktualizuj() {
-  var b = document.getElementById("updBtn"); if (b) { b.disabled = true; b.textContent = "Aktualizuję…"; }
-  var done = function () { location.replace(location.pathname + "?u=" + Date.now() + location.hash); };
-  var p = [];
-  if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
-  if (REG) p.push(REG.update().catch(function () {}));
-  Promise.all(p).then(done, done);
-  setTimeout(done, 4000);
+// Przycisk „Aktualizuj aplikację” (Start, stopka i pasek „Jest nowa wersja”).
+// Najpierw sprawdza internet – bez niego nic nie kasuje (aplikacja dalej działa offline).
+function malyToast(t) {
+  var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d);
+  setTimeout(function () { d.remove(); }, 3500);
 }
+function aktualizuj() {
+  if (navigator.onLine === false) { malyToast("Brak internetu – połącz się i spróbuj ponownie."); return; }
+  var bs = document.querySelectorAll("#updBtn,[data-update]");
+  bs.forEach(function (b) { b.disabled = true; b.dataset.l = b.textContent; b.textContent = "⏳ Aktualizuję…"; });
+  var poszlo = false;
+  var done = function () {
+    if (poszlo) return; poszlo = true;
+    try { sessionStorage.setItem("smieci_upd", "1"); } catch (e) {}
+    location.replace(location.pathname + "?u=" + Date.now() + location.hash);
+  };
+  fetch("wersja.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; }).then(function () {
+    var p = [];
+    if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    if (REG) p.push(REG.update().catch(function () {}));
+    Promise.all(p).then(done, done);
+    setTimeout(done, 4000);
+  }).catch(function () {
+    bs.forEach(function (b) { b.disabled = false; b.textContent = b.dataset.l; });
+    malyToast("Nie udało się połączyć. Spróbuj za chwilę.");
+  });
+}
+document.addEventListener("click", function (e) { if (e.target.closest("[data-update]")) { e.preventDefault(); aktualizuj(); } });
+try {
+  if (sessionStorage.getItem("smieci_upd")) {
+    sessionStorage.removeItem("smieci_upd");
+    addEventListener("load", function () { setTimeout(function () {
+      var d = document.querySelector(".updDate"), t = d && d.textContent !== "…" ? d.textContent : "";
+      malyToast("✅ Zaktualizowano" + (t ? ". Terminy z dnia " + t + "." : "."));
+    }, 1200); });
+  }
+} catch (e) {}
 function sprawdzWersje() {
   fetch("wersja.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
     if (j && +j.v > APP_VER) document.getElementById("upd").hidden = false;

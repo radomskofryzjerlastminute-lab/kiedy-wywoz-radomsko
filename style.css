@@ -64,7 +64,7 @@ input[type=text]:focus{border-color:var(--g2)}
 .help summary{font-weight:700;cursor:pointer;font-size:16px}
 .help h3{font-size:15px;margin:16px 0 4px}.help p{margin:0;font-size:15px}
 .foot{max-width:720px;margin:0 auto;padding:4px 16px 32px;color:var(--mut);font-size:13px;text-align:center}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:9}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;width:max-content;max-width:calc(100% - 32px);text-align:center}
 [hidden]{display:none!important}
 .coffee{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#fffbeb,#fff7ed);border:1px solid #fde68a}
 .kqr{width:112px;height:112px;flex:none;border-radius:10px;background:#fff;padding:4px}
@@ -171,3 +171,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .opl-t{width:100%;border-collapse:collapse;font-size:.92rem;margin:.4rem 0}
 .opl-t th,.opl-t td{text-align:left;padding:.4rem .3rem;border-bottom:1px solid #e5e7eb;vertical-align:top}
 .opl-t thead th{font-size:.78rem;color:#4b5563;font-weight:600}.opl-t tbody th{font-weight:500}
+/* data terminów + przycisk „Aktualizuj aplikację” (v24) */
+.updBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:12px 0 0;font-size:14px;color:var(--mut)}
+.updBar b{color:var(--ink)}
+.updBtn{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--g2);cursor:pointer}
+.updBtn:disabled,.updFoot:disabled{opacity:.6;cursor:wait}
+.foot .updFoot{display:inline-flex;flex:none;width:auto;min-height:44px;padding:8px 16px}
