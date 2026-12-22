@@ -21,7 +21,7 @@
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 <header class="top">
@@ -42,6 +42,8 @@
     <p>Sprawdź terminy odbioru odpadów dla swojej ulicy lub wsi – <b>Radomsko i 15 okolicznych gmin</b>. Ustaw przypomnienie w telefonie i nie przegap już żadnego wywozu.</p>
     <div id="startMoj" class="startMoj" hidden></div>
     <button type="button" class="btn wide" id="startGo">Sprawdź swoje terminy →</button>
+    <button type="button" class="btn wide gold" id="instBtn" aria-controls="instKroki">📲 Dodaj do ekranu głównego</button>
+    <div id="instKroki" class="instKroki" role="status" hidden></div>
     <div class="updBar">
       <span>🗓️ Terminy z dnia: <b class="updDate">…</b></span>
       <button type="button" class="updBtn" data-update>🔄 Aktualizuj aplikację</button>
@@ -50,7 +52,6 @@
   <section class="card install" id="instCard">
     <h2 class="h2">📲 Miej terminy zawsze pod ręką</h2>
     <p>Zainstaluj aplikację na telefonie – otworzysz ją jednym dotknięciem z ekranu głównego, jak każdą inną. Za darmo, bez logowania i bez sklepu z aplikacjami.</p>
-    <button type="button" class="btn wide gold" id="instBtn" hidden>Zainstaluj aplikację</button>
     <ul class="inst" id="instHow">
       <li><b>Android:</b> menu ⋮ w przeglądarce → <i>Zainstaluj aplikację</i> lub <i>Dodaj do ekranu głównego</i></li>
       <li><b>iPhone:</b> przycisk Udostępnij <span aria-hidden="true">⎋</span> → <i>Do ekranu początkowego</i></li>
@@ -179,7 +180,7 @@
   <p id="kontakt"></p>
   <p>🗓️ Terminy z dnia: <b class="updDate">…</b></p>
   <p><button type="button" class="btn ghost updFoot" data-update>🔄 Aktualizuj aplikację</button></p>
-  <p class="small">Wersja aplikacji: 24</p>
+  <p class="small">Wersja aplikacji: 25</p>
 </div>
 </div>
 </main>
@@ -196,12 +197,12 @@
   <button type="button" data-v="pomoc"><span aria-hidden="true">❓</span>Pomoc</button>
 </nav>
 
-<script src="config.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="app.js?v=25"></script>
 <script>
 // ---- Wersja aplikacji ----
 // Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
-var APP_VER = 24;
+var APP_VER = 25;
 var REG = null;
 // Przycisk „Aktualizuj aplikację” (Start, stopka i pasek „Jest nowa wersja”).
 // Najpierw sprawdza internet – bez niego nic nie kasuje (aplikacja dalej działa offline).
@@ -268,21 +269,44 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// ---- Instalacja aplikacji (karta na Starcie) ----
+// ---- Instalacja aplikacji (przycisk i karta na Starcie) ----
+// Android/Chrome: przycisk otwiera okno instalacji. Gdzie się nie da (iPhone, inne przeglądarki): pokazuje, co kliknąć.
 (function () {
-  var card = document.getElementById("instCard"), btn = document.getElementById("instBtn"), ev = null;
+  var card = document.getElementById("instCard"), btn = document.getElementById("instBtn"), box = document.getElementById("instKroki"), ev = null;
+  function ukryj() { card.hidden = btn.hidden = box.hidden = true; }
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  if (standalone) { card.hidden = true; return; }
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (standalone) { ukryj(); return; }
+  var ua = navigator.userAgent;
+  var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(ua);
+  var wAplikacji = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua); // przeglądarka wbudowana w Facebooka itp.
   if (ios) document.getElementById("instHow").firstElementChild.hidden = true;
-  addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault(); ev = e; btn.hidden = false;
-  });
+  function kroki() {
+    var t, k;
+    if (wAplikacji) {
+      t = "Najpierw otwórz stronę w przeglądarce";
+      k = ["Stuknij menu <b>⋯</b> lub <b>⋮</b> na ekranie", "Wybierz otwarcie w przeglądarce (<b>" + (ios ? "Safari" : "Chrome") + "</b>)", "Tam stuknij ten przycisk jeszcze raz"];
+    } else if (ios) {
+      t = "Na iPhonie i iPadzie:";
+      k = ["Stuknij <b>Udostępnij</b> (kwadrat ze strzałką w górę). Nie widać go? Zajrzyj do menu <b>⋯</b>", "Przewiń i wybierz <b>Do ekranu początkowego</b>", "Stuknij <b>Dodaj</b>"];
+    } else if (android) {
+      t = "Na telefonie z Androidem:";
+      k = ["Otwórz menu przeglądarki (<b>⋮</b> lub <b>≡</b>)", "Wybierz <b>Zainstaluj aplikację</b> lub <b>Dodaj do ekranu głównego</b>", "Potwierdź"];
+    } else {
+      t = "Na komputerze:";
+      k = ["W Chrome lub Edge kliknij ikonę instalacji w pasku adresu albo poszukaj jej w menu", "Na telefonie otwórz tę stronę i stuknij ten sam przycisk"];
+    }
+    box.innerHTML = "<b>" + t + "</b><ol><li>" + k.join("</li><li>") + "</li></ol>";
+    box.hidden = false;
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ev = e; box.hidden = true; });
   btn.onclick = function () {
-    if (!ev) return; ev.prompt();
-    ev.userChoice.then(function () { ev = null; btn.hidden = true; });
+    if (!ev) { kroki(); return; }
+    var e = ev; ev = null; // okno instalacji można otworzyć tylko raz na zdarzenie
+    e.prompt();
   };
-  addEventListener("appinstalled", function () { card.hidden = true; });
+  addEventListener("appinstalled", ukryj);
 })();
 </script>
 </body>
