@@ -298,7 +298,9 @@
     }
 
     if (!days.length) {
-      h += '<div class="card hero"><p class="hero-k">Harmonogram ' + DATA.rok + " się skończył</p><p>Nowy harmonogram na " + (DATA.rok + 1) + " dodamy, gdy tylko gmina go opublikuje.</p></div>";
+      var byl27 = Object.keys(fr).some(function (f) { return fr[f].some(function (d) { return d > DATA.rok + "-12-31"; }); });
+      h += byl27 ? '<div class="card hero"><p class="hero-k">Ogłoszone terminy się skończyły</p><p>Nowe terminy dodamy, gdy tylko gmina je opublikuje.</p></div>' :
+        '<div class="card hero"><p class="hero-k">Harmonogram ' + DATA.rok + " się skończył</p><p>Nowy harmonogram na " + (DATA.rok + 1) + " dodamy, gdy tylko gmina go opublikuje.</p></div>";
     } else {
       var d0 = days[0], n0 = diff(t, d0);
       h += '<div class="card hero">';
@@ -344,7 +346,7 @@
         FR.filter(function (f) { return fr[f.k]; }).map(function (f) {
           return '<label><input type="checkbox" data-remfr="' + f.k + '"' + (P.fr[f.k] === false ? "" : " checked") + "> " + f.ic + " " + f.n + "</label>";
         }).join("") +
-        (fr.gabaryty ? '<label><input type="checkbox" id="remGab"' + (P.gab ? " checked" : "") + "> 📞 Dodatkowo przypomnij o zgłoszeniu gabarytów (dzień wcześniej o 12:00)</label>" : "") +
+        (fr.gabaryty && gabZgl() ? '<label><input type="checkbox" id="remGab"' + (P.gab ? " checked" : "") + "> 📞 Dodatkowo przypomnij o zgłoszeniu gabarytów (dzień wcześniej o 12:00)</label>" : "") +
         '<p class="muted small">Zmiana działa przy następnym „Dodaj do kalendarza”. Wcześniej dodane wpisy usuń z kalendarza, żeby się nie dublowały.</p></details>';
     }
     h += '<div class="acts">' +
@@ -428,9 +430,10 @@
     var b = e.target.closest && e.target.closest("[data-goopl]"); if (!b) return;
     setView("pomoc"); push(); var a = $("oplaty"); if (a) a.scrollIntoView();
   });
+  function gabZgl() { return /zgłosz/.test(GM && GM.gab || ""); }
   function chip(f) {
     var x = FRK[f];
-    return '<li style="--c:' + x.c + '"><span aria-hidden="true">' + x.ic + "</span>" + x.n + (f === "gabaryty" ? " (po zgłoszeniu)" : "") + "</li>";
+    return '<li style="--c:' + x.c + '"><span aria-hidden="true">' + x.ic + "</span>" + x.n + (f === "gabaryty" && gabZgl() ? " (po zgłoszeniu)" : "") + "</li>";
   }
 
   // ---- kalendarz .ics ----
@@ -451,14 +454,14 @@
     Object.keys(byDay).sort().forEach(function (d) {
       var fs = byDay[d], names = fs.map(function (f) { return FRK[f].n; }).join(", ");
       var desc = "Wystaw do " + GM.godz + " przed posesję.\n" + fs.map(function (f) { return "• " + FRK[f].n + (f === "gabaryty" ? " – " + GM.gab : " – " + FRK[f].s); }).join("\n");
-      if (fs.indexOf("gabaryty") >= 0) desc += "\nZgłoszenie: tel. " + GM.tel + " lub " + GM.mail + ".";
+      if (fs.indexOf("gabaryty") >= 0 && gabZgl()) desc += "\nZgłoszenie: tel. " + GM.tel + " lub " + GM.mail + ".";
       L.push("BEGIN:VEVENT", "UID:" + icsDate(d) + "-" + GM.id + "-" + norm(adr).replace(/\s/g, "-") + "@kiedywywoz-radomsko",
         "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + icsDate(d), "DTEND;VALUE=DATE:" + icsDate(addDays(d, 1)),
         "SUMMARY:" + icsEsc("Wywóz: " + names), "DESCRIPTION:" + icsEsc(desc), "TRANSP:TRANSPARENT");
       trig.forEach(function (tr) {
         L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc((tr.charAt(0) === "-" ? "Jutro wywóz: " : "Dziś wywóz (do " + GM.godz + "): ") + names), "TRIGGER:" + tr, "END:VALARM");
       });
-      if (fs.indexOf("gabaryty") >= 0 && P.gab) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Zgłoś gabaryty do 14:00 (" + GM.tel + ")"), "TRIGGER:-PT12H", "END:VALARM");
+      if (fs.indexOf("gabaryty") >= 0 && P.gab && gabZgl()) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("Zgłoś gabaryty do 14:00 (" + GM.tel + ")"), "TRIGGER:-PT12H", "END:VALARM");
       L.push("END:VEVENT");
     });
     L.push("END:VCALENDAR");
@@ -560,7 +563,7 @@
       if (CFG.kawaNazwa) $("kawaNazwa").textContent = "buycoffee.to/" + CFG.kawaNazwa + " · BLIK lub karta. Nie musisz podawać prawdziwego imienia i nazwiska – wystarczy pseudonim.";
     }
     if (CFG.kontakt) $("kontakt").innerHTML = 'Kontakt z autorem: <a href="mailto:' + esc(CFG.kontakt) + '">' + esc(CFG.kontakt) + "</a>";
-    $("rok").textContent = DATA.rok;
+    $("rok").textContent = DATA.rokTxt || DATA.rok;
     showAkt();
     if (CFG.zglosMail) { var zf = $("zglFoot"); zf.hidden = false; zf.querySelector("a").onclick = function (e) { e.preventDefault(); zglos(""); }; }
 
@@ -643,9 +646,9 @@
   function checkNew(force) {
     if (!DATA || (!force && Date.now() - lastCheck < 3 * 3600 * 1000)) return;
     lastCheck = Date.now();
-    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 25), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch("dane.json?v=" + (window.SMIECI_DANE_V || 26), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.akt || d.akt === DATA.akt) return;
-      DATA = d; showAkt(); oplTable(); $("rok").textContent = DATA.rok;
+      DATA = d; showAkt(); oplTable(); $("rok").textContent = DATA.rokTxt || DATA.rok;
       var nm = cur && cur.n, nr = $("numer").value;
       if (!GM) return toast("Pobrano nowe terminy wywozu");
       setGmina(GM.id, true);
@@ -656,6 +659,6 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkNew(false); });
   setInterval(function () { if (document.visibilityState === "visible") checkNew(false); }, 3600 * 1000);
 
-  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 25), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
+  fetch("dane.json?v=" + (window.SMIECI_DANE_V || 26), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; init(); })
     .catch(function () { $("wynik").hidden = false; $("wynik").innerHTML = '<div class="card warn">Nie udało się wczytać harmonogramu. Sprawdź internet i odśwież stronę.</div>'; });
 })();
