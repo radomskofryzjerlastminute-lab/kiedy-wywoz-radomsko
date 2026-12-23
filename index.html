@@ -21,7 +21,7 @@
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <header class="top">
@@ -37,7 +37,10 @@
 <main id="app">
 <div class="view" id="vStart" hidden>
   <section class="card welcome">
-    <img src="ikona-kafel.svg" alt="" class="wlogo" width="96" height="96">
+    <div class="powitanie">
+      <button class="minutek" type="button" aria-label="Kotek Minutek – dotknij, podskoczy" onclick="var m=this;m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button>
+      <p class="dymek">Cześć, tu Minutek!<br>Pomogę Ci pamiętać o śmieciach ♻️</p>
+    </div>
     <h2>Kiedy wywóz śmieci pod Twoim domem?</h2>
     <p>Sprawdź terminy odbioru odpadów dla swojej ulicy lub wsi – <b>Radomsko i 15 okolicznych gmin</b>. Ustaw przypomnienie w telefonie i nie przegap już żadnego wywozu.</p>
     <div id="startMoj" class="startMoj" hidden></div>
@@ -200,12 +203,12 @@
 </nav>
 
 <script>/* film milknie po zmianie zakładki */document.addEventListener("click",function(){setTimeout(function(){var f=document.getElementById("film");if(f&&!f.offsetParent&&!f.paused)f.pause();},50);});</script>
-<script src="config.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="app.js?v=29"></script>
 <script>
 // ---- Wersja aplikacji ----
 // Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
-var APP_VER = 28;
+var APP_VER = 29;
 var REG = null;
 // Przycisk „Aktualizuj aplikację” (Start, stopka i pasek „Jest nowa wersja”).
 // Najpierw sprawdza internet – bez niego nic nie kasuje (aplikacja dalej działa offline).
