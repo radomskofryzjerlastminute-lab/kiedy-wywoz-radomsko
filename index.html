@@ -21,7 +21,7 @@
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <header class="top">
@@ -29,7 +29,7 @@
     <img src="ikona.svg" alt="" width="40" height="40">
     <div>
       <h1>Kiedy wywóz?</h1>
-      <p class="sub">Śmieci w Radomsku i okolicy – terminy dla Twojego domu</p>
+      <p class="sub">Radomsko i 15 gmin</p>
     </div>
   </div>
 </header>
@@ -39,46 +39,15 @@
   <section class="card welcome">
     <div class="powitanie">
       <button class="minutek" type="button" aria-label="Kotek Minutek – dotknij, podskoczy" onclick="var m=this;m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button>
-      <p class="dymek">Cześć, tu Minutek!<br>Pomogę Ci pamiętać o śmieciach ♻️</p>
+      <p class="dymek">Gdzie mieszkasz?<br>Sprawdzę, kiedy wywóz.</p>
     </div>
-    <h2>Kiedy wywóz śmieci pod Twoim domem?</h2>
-    <p>Sprawdź terminy odbioru odpadów dla swojej ulicy lub wsi – <b>Radomsko i 15 okolicznych gmin</b>. Ustaw przypomnienie w telefonie i nie przegap już żadnego wywozu.</p>
     <div id="startMoj" class="startMoj" hidden></div>
+    <div class="dwaK" id="startWyb"><button type="button" data-start="radomsko"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 20h12v24H4z" fill="#8fb4d9"/><path d="M18 7h13v37H18z" fill="#4f7fb5"/><path d="M33 16h11v28H33z" fill="#a9c7e6"/><path d="M21 12h3v3h-3zM26 12h3v3h-3zM21 19h3v3h-3zM26 19h3v3h-3zM21 26h3v3h-3zM26 26h3v3h-3zM7 25h2.500v3H7zM11 25h2.500v3H11zM7 32h2.500v3H7zM11 32h2.500v3H11zM36 21h2v3h-2zM40 21h2v3h-2zM36 28h2v3h-2zM40 28h2v3h-2z" fill="#fff3b8"/></svg><b>Radomsko</b></button><button type="button" data-start=""><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7 5 23v20h38V23z" fill="#ffe0a8"/><path d="M2 24 24 5l22 19-3 4L24 12 5 28z" fill="#c2452d"/><path d="M19 28h10v15H19z" fill="#8a5a2b"/><path d="M9 28h6v6H9zM33 28h6v6h-6z" fill="#5fa9d6"/></svg><b>Inna gmina</b></button></div>
     <button type="button" class="btn wide" id="startGo">Sprawdź swoje terminy →</button>
-    <button type="button" class="btn wide gold" id="instBtn" aria-controls="instKroki">📲 Dodaj do ekranu głównego</button>
-    <div id="instKroki" class="instKroki" role="status" hidden></div>
-    <div class="updBar">
-      <span>🗓️ Terminy z dnia: <b class="updDate">…</b></span>
-      <button type="button" class="updBtn" data-update>🔄 Aktualizuj aplikację</button>
-    </div>
-  </section>
-  <section class="card install" id="instCard">
-    <h2 class="h2">📲 Miej terminy zawsze pod ręką</h2>
-    <p>Zainstaluj aplikację na telefonie – otworzysz ją jednym dotknięciem z ekranu głównego, jak każdą inną. Za darmo, bez logowania i bez sklepu z aplikacjami.</p>
-    <ul class="inst" id="instHow">
-      <li><b>Android:</b> menu ⋮ w przeglądarce → <i>Zainstaluj aplikację</i> lub <i>Dodaj do ekranu głównego</i></li>
-      <li><b>iPhone:</b> przycisk Udostępnij <span aria-hidden="true">⎋</span> → <i>Do ekranu początkowego</i></li>
-    </ul>
   </section>
   <section class="card">
-    <h2 class="h2">Jak to działa?</h2>
-    <ol class="kroki">
-      <li><span class="ki" aria-hidden="true">🗺️</span><div><b>Wybierz gminę</b><small>na mapie albo z listy</small></div></li>
-      <li><span class="ki" aria-hidden="true">🏡</span><div><b>Wybierz miejscowość i ulicę</b><small>zapamiętamy ją na następny raz</small></div></li>
-      <li><span class="ki" aria-hidden="true">🔔</span><div><b>Dodaj przypomnienie</b><small>telefon przypomni dzień wcześniej</small></div></li>
-    </ol>
-    <p class="center" style="margin:18px 0 10px"><b>🎬 Zobacz film (21 sekund)</b></p>
-    <video id="film" src="film.mp4" poster="film.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="Film: jak działa Kiedy wywóz?" style="display:block;width:100%;max-width:270px;height:auto;margin:0 auto;border-radius:18px;background:#14532d"></video>
-  </section>
-  <section class="card">
-    <h2 class="h2">Jakie odpady?</h2>
-    <ul class="frakcje">
-      <li><span aria-hidden="true">🗑️</span>Zmieszane</li>
-      <li><span aria-hidden="true">♻️</span>Szkło, papier, plastik</li>
-      <li><span aria-hidden="true">🍂</span>Bio i zielone</li>
-      <li><span aria-hidden="true">🔥</span>Popiół</li>
-      <li><span aria-hidden="true">🛋️</span>Gabaryty</li>
-    </ul>
+    <h2 class="h2">Do którego worka?</h2>
+    <ul class="kosze"><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#5d6875"/><path d="M6 10h36v6H6z" fill="#38424d"/><path d="M18 5h12v5H18z" fill="#38424d"/><path d="M18 21l1 17M24 21v17M30 21l-1 17" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".85"/></svg><b>Zmieszane</b><small>czarny</small></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#f5b800"/><path d="M6 10h36v6H6z" fill="#c98f00"/><path d="M18 5h12v5H18z" fill="#c98f00"/><path d="M22 20h4v3l2 3v12h-8V26l2-3z" fill="#fff"/></svg><b>Plastik, metal</b><small>żółty</small></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#2f7fd6"/><path d="M6 10h36v6H6z" fill="#1d5aa0"/><path d="M18 5h12v5H18z" fill="#1d5aa0"/><path d="M17 21h10l4 4v13H17z" fill="#fff"/><path d="M20 28h8M20 32h8" stroke="#2f7fd6" stroke-width="2"/></svg><b>Papier</b><small>niebieski</small></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#2e9e57"/><path d="M6 10h36v6H6z" fill="#1c6e3a"/><path d="M18 5h12v5H18z" fill="#1c6e3a"/><path d="M22 20h4v5c0 2 3 3 3 6v7H19v-7c0-3 3-4 3-6z" fill="#fff"/></svg><b>Szkło</b><small>zielony</small></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#8a5a2b"/><path d="M6 10h36v6H6z" fill="#5f3b19"/><path d="M18 5h12v5H18z" fill="#5f3b19"/><path d="M16 37c-2-10 5-16 16-16 0 11-5 17-14 15 2-5 5-8 9-10-5 1-9 5-11 11z" fill="#a8e06c"/></svg><b>Bio</b><small>brązowy</small></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#7d8590"/><path d="M6 10h36v6H6z" fill="#565e68"/><path d="M18 5h12v5H18z" fill="#565e68"/><path d="M24 20c1 4 6 6 6 11a6 6 0 0 1-12 0c0-4 5-6 6-11z" fill="#ff9a3d"/></svg><b>Popiół</b><small>szary</small></li></ul>
   </section>
 </div>
 
@@ -118,7 +87,7 @@
     <img id="kawaQr" class="kqr" alt="Kod QR do BuyCoffee" width="112" height="112" hidden>
     <div class="ctext">
       <h2>Przydaje się? Postaw kawę ☕</h2>
-      <p>Strona jest darmowa i bez reklam. Twoja kawa pozwala <b>na bieżąco aktualizować terminy</b> i tworzyć <b>kolejne darmowe aplikacje</b>, które ułatwią życie mieszkańcom – a Ty dostaniesz do nich dostęp jako jeden z pierwszych.</p>
+      <p>Aplikacja jest darmowa i bez reklam.</p>
       <a id="kawaBtn" class="btn gold" target="_blank" rel="noopener" href="#">Postaw kawę ↗</a>
       <small id="kawaNazwa"></small>
     </div>
@@ -131,7 +100,7 @@
 <div class="view" id="vPolec" hidden>
   <section class="card polec">
     <h2 class="h2">Poleć sąsiadom 👋</h2>
-    <p>Znasz kogoś, kto zapomina o wywozie? Wyślij mu link – rodzinie, sąsiadom albo na grupę osiedla czy wsi. Strona jest darmowa i działa w Radomsku i okolicznych gminach.</p>
+    <p>Wyślij link rodzinie, sąsiadom albo na grupę wsi.</p>
     <div class="acts wrap">
       <button type="button" class="btn" id="polecBtn">📤 Wyślij znajomym</button>
       <a class="btn ghost" target="_blank" rel="noopener" id="polecWa" href="#">WhatsApp</a>
@@ -142,6 +111,26 @@
 </div>
 
 <div class="view" id="vPomoc" hidden>
+  <section class="card">
+    <h2 class="h2">Jak to działa?</h2>
+    <ol class="kroki">
+      <li><span class="ki" aria-hidden="true">🗺️</span><div><b>Wybierz gminę</b><small>na mapie albo z listy</small></div></li>
+      <li><span class="ki" aria-hidden="true">🏡</span><div><b>Wybierz miejscowość i ulicę</b><small>zapamiętamy ją na następny raz</small></div></li>
+      <li><span class="ki" aria-hidden="true">🔔</span><div><b>Dodaj przypomnienie</b><small>telefon przypomni dzień wcześniej</small></div></li>
+    </ol>
+    <p class="center" style="margin:18px 0 10px"><b>🎬 Zobacz film (21 sekund)</b></p>
+    <video id="film" src="film.mp4" poster="film.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="Film: jak działa Kiedy wywóz?" style="display:block;width:100%;max-width:270px;height:auto;margin:0 auto;border-radius:18px;background:#14532d"></video>
+  </section>
+  <section class="card install" id="instCard">
+    <h2 class="h2">📲 Miej terminy zawsze pod ręką</h2>
+    <p>Zainstaluj aplikację na telefonie – otworzysz ją jednym dotknięciem z ekranu głównego, jak każdą inną. Za darmo, bez logowania i bez sklepu z aplikacjami.</p>
+    <ul class="inst" id="instHow">
+      <li><b>Android:</b> menu ⋮ w przeglądarce → <i>Zainstaluj aplikację</i> lub <i>Dodaj do ekranu głównego</i></li>
+      <li><b>iPhone:</b> przycisk Udostępnij <span aria-hidden="true">⎋</span> → <i>Do ekranu początkowego</i></li>
+    </ul>
+  <button type="button" class="btn wide gold" id="instBtn" aria-controls="instKroki">📲 Dodaj do ekranu głównego</button>
+    <div id="instKroki" class="instKroki" role="status" hidden></div>
+  </section>
   <section class="card help">
     <h2 class="h2">Pomoc</h2>
     <h3>Skąd są terminy?</h3>
@@ -154,8 +143,8 @@
     <p>Są wszystkie gminy powiatu radomszczańskiego oraz gminy Kłomnice i Kruszyna. Jeśli nie znajdujesz swojej wsi lub ulicy, sprawdź, czy wybrana jest właściwa gmina,
     albo użyj „Wolisz wpisać nazwę?” i wpisz początek nazwy. Część gmin ma harmonogram tylko od połowy roku – tak jak opublikował go przewoźnik.</p>
     <h3>Jak dostać przypomnienie?</h3>
-    <p>Wybierz gminę, miejscowość lub ulicę i naciśnij <b>„Dodaj do kalendarza”</b>. Telefon zapisze wszystkie terminy do końca roku z przypomnieniem.
-    W <b>„Ustaw przypomnienie”</b> wybierzesz godzinę (np. dzień wcześniej o 20:00 albo rano w dniu wywozu) i rodzaje odpadów.
+    <p>Wybierz gminę, miejscowość lub ulicę i naciśnij <b>„Przypomnij”</b>. Telefon zapisze wszystkie terminy do końca roku z przypomnieniem.
+    W <b>„Kiedy przypomnieć?”</b> wybierzesz godzinę (np. dzień wcześniej o 20:00 albo rano w dniu wywozu) i rodzaje odpadów.
     Po zmianie ustawień usuń z kalendarza stare wpisy i dodaj kalendarz ponownie.</p>
     <h3>Do której wystawić?</h3>
     <p>Pojemniki i zawiązane worki wystaw przed posesję w dniu wywozu – w Radomsku i większości gmin <b>do 6:00</b> (godzinę dla Twojej gminy pokazujemy przy terminie). Worki na wymianę kierowca zostawia przy odbiorze.</p>
@@ -170,7 +159,7 @@
     <h3>Mieszkam w bloku</h3>
     <p>W blokach śmieci wyrzucasz do altanki, a pojemniki opróżnia zarządca – nie musisz pilnować terminów. W Radomsku po wybraniu miasta pokazujemy terminy odbioru mebli i gabarytów sprzed bloków („🏢 Mieszkasz w bloku?”).</p>
     <h3>Czy terminy same się aktualizują?</h3>
-    <p>Tak. Gdy gmina opublikuje zmiany albo harmonogram na nowy rok, wprowadzamy je na stronę, a aplikacja pobiera je sama przy kolejnym otwarciu – nie trzeba nic instalować ponownie. Możesz też stuknąć <b>„🔄 Aktualizuj aplikację”</b> na ekranie Start – obok widać, z którego dnia są terminy.
+    <p>Tak. Gdy gmina opublikuje zmiany albo harmonogram na nowy rok, wprowadzamy je na stronę, a aplikacja pobiera je sama przy kolejnym otwarciu – nie trzeba nic instalować ponownie. Możesz też stuknąć <b>„🔄 Aktualizuj aplikację”</b> na dole tej strony, obok widać, z którego dnia są terminy.
     Jeśli dodałeś terminy do kalendarza, po zmianie harmonogramu dodaj kalendarz jeszcze raz.</p>
     <h3>Znalazłem błąd</h3>
     <p>Pod terminami jest przycisk <b>„Coś się nie zgadza? Zgłoś błąd”</b> – opisz, co się nie zgadza, a e-mail uzupełni się sam (gmina, adres, data).</p>
@@ -196,15 +185,15 @@
   <button type="button" class="btn gold" id="updBtn">Aktualizuj</button>
 </div>
 <nav class="tabbar" aria-label="Nawigacja">
-  <button type="button" data-v="start"><span aria-hidden="true">🏠</span>Start</button>
-  <button type="button" data-v="t"><span aria-hidden="true">🗓️</span>Terminy</button>
-  <button type="button" data-v="polec"><span aria-hidden="true">📤</span>Poleć</button>
-  <button type="button" data-v="pomoc"><span aria-hidden="true">❓</span>Pomoc</button>
+  <button type="button" data-v="start"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM10 20v-6h4v6"/></svg>Start</button>
+  <button type="button" data-v="t"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></svg>Terminy</button>
+  <button type="button" data-v="polec"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v5a2.500 2.500 0 0 0 2.500 2.500h9A2.500 2.500 0 0 0 19 18v-5"/></svg>Poleć</button>
+  <button type="button" data-v="pomoc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.800v.1"/></svg>Pomoc</button>
 </nav>
 
 <script>/* film milknie po zmianie zakładki */document.addEventListener("click",function(){setTimeout(function(){var f=document.getElementById("film");if(f&&!f.offsetParent&&!f.paused)f.pause();},50);});</script>
-<script src="config.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="config.js?v=31"></script>
+<script src="app.js?v=31"></script>
 <script>
 // ---- Wersja aplikacji ----
 // Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
@@ -315,5 +304,6 @@ if ("serviceWorker" in navigator) {
   addEventListener("appinstalled", ukryj);
 })();
 </script>
+<script src="dodaj.js"></script>
 </body>
 </html>

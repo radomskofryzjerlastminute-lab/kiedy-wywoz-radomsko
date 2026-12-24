@@ -189,3 +189,22 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){.minutek.hop img{animation:none}}
 .powitanie{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px}
 .powitanie .dymek{margin:0;background:#e9f5ec;color:#14532d;border-radius:16px;padding:10px 13px;font-size:.95rem;line-height:1.3;font-weight:600;text-align:left}
+
+/* ---- v31: rysunki zamiast opisów, jasna poświata, okrągłe przyciski ---- */
+body{background:radial-gradient(90vw 460px at 0 120px,#d6f0d2,transparent 70%),radial-gradient(90vw 520px at 100% 70vh,#fdf0bd,transparent 70%),#f7faf4;background-attachment:fixed}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn,.updBtn{border-radius:99px}.card{border-radius:24px}
+.tabbar button{font-size:12px;font-weight:500;color:#566152;gap:3px}.tabbar button.on{background:none;color:var(--ink);font-weight:700}.tabbar .i{width:52px;height:30px;padding:3px 0;border-radius:99px}.tabbar .on .i{background:var(--gold);color:#14532d}
+.dwaK{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dwaK[hidden]{display:none}.dwaK button{font:inherit;border:0;background:#eef6ea;border-radius:22px;padding:20px 8px 16px;display:grid;justify-items:center;gap:10px;cursor:pointer;color:var(--ink)}.dwaK svg{width:76px;height:76px}.dwaK b{font-size:18px}.dwaK button:active{transform:scale(.97)}
+.kosze{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.kosze li{display:grid;justify-items:center;text-align:center;line-height:1.25}.kosze svg{width:62px;height:62px;margin-bottom:6px}.kosze b{font-size:14.5px}.kosze small{color:var(--mut);font-size:13px}
+.startMoj{text-align:center;background:none;padding:0}.sm-k{font-size:17px}.sm-k b{display:block;font-size:34px;line-height:1.1;color:var(--g)}.startMoj .chips{justify-content:center}
+.chips svg{width:26px;height:26px;display:block}.chips.sm svg{width:20px;height:20px}.chips li{background:#fff;border-radius:99px}.hero .chips li{background:#fff;color:var(--ink);border:0}.chips li::before{display:none}
+.hero{border-radius:28px;padding:20px 18px}.hero-d{font-size:40px}
+.tile{border-left:0;border-radius:20px;align-items:center}.ti svg{width:46px;height:46px;display:block}
+.rem{border-radius:20px}.rem summary{display:flex;align-items:center;gap:10px;min-height:44px}.rem label svg{width:28px;height:28px}
+.gtiles a,.gtiles button{border-radius:16px}
+.install{border:0}.help{font-size:15px}
+#wynik>*{min-width:0}.acts .btn{min-width:0;padding:14px 10px}.chips li{max-width:100%}
+.ctext small{overflow-wrap:anywhere}
+@media(max-width:350px){.bc{flex-wrap:wrap}.acts{flex-wrap:wrap}.coffee .btn,.tile>div,.chips li{min-width:0;overflow-wrap:anywhere}.toMap,.bc .toMap{margin-left:0}}
+@media(max-width:340px){.kosze svg{width:50px;height:50px}.dwaK svg{width:60px;height:60px}}

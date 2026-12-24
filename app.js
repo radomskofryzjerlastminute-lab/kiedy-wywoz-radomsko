@@ -4,11 +4,11 @@
   var CFG = window.SMIECI_CONFIG || {};
   // Rodzaje odpadów (kolejność = kolejność na ekranie)
   var FR = [
-    { k: "zmieszane", n: "Zmieszane", s: "pojemnik czarny", ic: "🗑️", c: "#374151" },
-    { k: "segregowane", n: "Szkło, papier, plastik", s: "worki: zielony, niebieski, żółty", ic: "♻️", c: "#2563eb" },
-    { k: "bio", n: "Bio i zielone", s: "worek brązowy (zielone – szary)", ic: "🍂", c: "#92400e" },
-    { k: "popiol", n: "Popiół", s: "pojemnik szary", ic: "🔥", c: "#78716c" },
-    { k: "gabaryty", n: "Gabaryty i elektrośmieci", s: "", ic: "🛋️", c: "#b45309" }
+    { k: "zmieszane", n: "Zmieszane", s: "pojemnik czarny", ic: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#5d6875"/><path d="M6 10h36v6H6z" fill="#38424d"/><path d="M18 5h12v5H18z" fill="#38424d"/><path d="M18 21l1 17M24 21v17M30 21l-1 17" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".85"/></svg>', c: "#374151" },
+    { k: "segregowane", n: "Szkło, papier, plastik", s: "worki: zielony, niebieski, żółty", ic: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 20h15l-1.500 22h-12z" fill="#f5b800"/><path d="M1 15h17v5H1z" fill="#c98f00"/><path d="M31 20h15l-1.500 22h-12z" fill="#2e9e57"/><path d="M30 15h17v5H30z" fill="#1c6e3a"/><path d="M15 14h18l-2 31H17z" fill="#2f7fd6"/><path d="M13.500 8h21v6h-21z" fill="#1d5aa0"/><path d="M21 4h6v4h-6z" fill="#1d5aa0"/><path d="M20 22h8M20 28h8" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>', c: "#2563eb" },
+    { k: "bio", n: "Bio i zielone", s: "worek brązowy (zielone – szary)", ic: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#8a5a2b"/><path d="M6 10h36v6H6z" fill="#5f3b19"/><path d="M18 5h12v5H18z" fill="#5f3b19"/><path d="M16 37c-2-10 5-16 16-16 0 11-5 17-14 15 2-5 5-8 9-10-5 1-9 5-11 11z" fill="#a8e06c"/></svg>', c: "#92400e" },
+    { k: "popiol", n: "Popiół", s: "pojemnik szary", ic: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 15h30l-3 27a3 3 0 0 1-3 2.600H15a3 3 0 0 1-3-2.600z" fill="#7d8590"/><path d="M6 10h36v6H6z" fill="#565e68"/><path d="M18 5h12v5H18z" fill="#565e68"/><path d="M24 20c1 4 6 6 6 11a6 6 0 0 1-12 0c0-4 5-6 6-11z" fill="#ff9a3d"/></svg>', c: "#78716c" },
+    { k: "gabaryty", n: "Gabaryty i elektrośmieci", s: "", ic: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v8H8z" fill="#c46bb0"/><path d="M3 25a4.500 4.500 0 0 1 9 0v5h24v-5a4.500 4.500 0 0 1 9 0v13H3z" fill="#9b4a8a"/><path d="M12 30h24v5H12z" fill="#e0a3d2"/><path d="M7 38h5v4H7zM36 38h5v4h-5z" fill="#5f3b19"/></svg>', c: "#b45309" }
   ];
   var FRK = {}; FR.forEach(function (f) { FRK[f.k] = f; });
   // Gminy, dla których harmonogram jeszcze nie jest wpisany (pokazujemy jako „wkrótce”)
@@ -261,13 +261,13 @@
   }
   function startSummary() {
     var box = $("startMoj"), go = $("startGo");
-    if (!DATA || !GM || !cur) { box.hidden = true; go.textContent = "Sprawdź swoje terminy →"; return; }
+    if (!DATA || !GM || !cur) { box.hidden = true; go.hidden = true; $("startWyb").hidden = false; return; }
     var t = today(), fr = scheduleFor(cur, $("numer").value.trim()).fr, byDay = {};
     Object.keys(fr).forEach(function (f) { fr[f].forEach(function (d) { if (d >= t) (byDay[d] = byDay[d] || []).push(f); }); });
     var d0 = Object.keys(byDay).sort()[0];
     box.innerHTML = '<p class="muted small">📍 ' + esc(cur.n) + " · " + esc(GM.n) + "</p>" +
-      (d0 ? '<p class="sm-k">Najbliższy wywóz: <b>' + whenLabel(d0, t) + "</b>, " + longDate(d0) + "</p>" + '<ul class="chips">' + byDay[d0].map(function (f) { return chip(f); }).join("") + "</ul>" : "<p>Brak kolejnych terminów w harmonogramie.</p>");
-    box.hidden = false; go.textContent = "Zobacz wszystkie terminy →";
+      (d0 ? '<p class="sm-k"><b>' + whenLabel(d0, t) + "</b>" + longDate(d0) + "</p>" + '<ul class="chips">' + byDay[d0].map(function (f) { return chip(f); }).join("") + "</ul>" : "<p>Brak kolejnych terminów w harmonogramie.</p>");
+    box.hidden = false; go.hidden = false; $("startWyb").hidden = true; document.querySelector("#vStart .dymek").textContent = "Pilnuję terminów!"; go.textContent = "Wszystkie terminy";
   }
   function goTop() { window.scrollTo(0, 0); }
 
@@ -323,8 +323,8 @@
     Object.keys(fr).forEach(function (f) { fr[f].forEach(function (d) { if (d > last) last = d; }); });
     if (days.length && last && diff(t, last) <= 45) h += '<p class="muted small center">Harmonogram ' + esc(GM.n) + " obejmuje terminy do " + longDate(last) + ". Nowe terminy dodamy, gdy gmina je opublikuje – aplikacja pobierze je sama.</p>";
 
-    // kafelki rodzajów
-    h += '<div class="tiles">';
+    // kafelki rodzajów (na ekranie pod przyciskami)
+    var PRZED = h; h = '<div class="tiles">';
     var nxOf = function (f) { return (fr[f.k] || []).filter(function (d) { return d >= t; })[0] || "9999"; };
     FR.slice().sort(function (a, b) { var x = fr[a.k] ? nxOf(a) : "99999", y = fr[b.k] ? nxOf(b) : "99999"; return x < y ? -1 : x > y ? 1 : 0; }).forEach(function (f) {
       var list = fr[f.k];
@@ -340,30 +340,31 @@
     });
     h += "</div>";
     h += oplCard(GM);
+    var KAFLE = h; h = PRZED;
 
     if (days.length) {
       var P = przyp(), opts = kiedyOpts();
       if (!opts.some(function (o) { return o.v === P.kiedy; })) P.kiedy = "-PT5H";
-      h += '<details class="rem" id="rem"' + (remOpen ? " open" : "") + '><summary>⏰ Ustaw przypomnienie</summary>' +
+      h += '<details class="rem" id="rem"' + (remOpen ? " open" : "") + '><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg>Kiedy przypomnieć?</summary>' +
         '<label class="lbl" for="remWhen">Kiedy przypomnieć</label><select id="remWhen">' +
         opts.map(function (o) { return '<option value="' + o.v + '"' + (o.v === P.kiedy ? " selected" : "") + ">" + o.t + "</option>"; }).join("") + "</select>" +
         '<span class="lbl">Co dodać do kalendarza</span>' +
         FR.filter(function (f) { return fr[f.k]; }).map(function (f) {
-          return '<label><input type="checkbox" data-remfr="' + f.k + '"' + (P.fr[f.k] === false ? "" : " checked") + "> " + f.ic + " " + f.n + "</label>";
+          return '<label><input type="checkbox" data-remfr="' + f.k + '"' + (P.fr[f.k] === false ? "" : " checked") + "> " + f.ic + f.n + "</label>";
         }).join("") +
         (fr.gabaryty && gabZgl() ? '<label><input type="checkbox" id="remGab"' + (P.gab ? " checked" : "") + "> 📞 Dodatkowo przypomnij o zgłoszeniu gabarytów (dzień wcześniej o 12:00)</label>" : "") +
-        '<p class="muted small">Zmiana działa przy następnym „Dodaj do kalendarza”. Wcześniej dodane wpisy usuń z kalendarza, żeby się nie dublowały.</p></details>';
+        '<p class="muted small">Zmiana działa przy następnym „Przypomnij”. Wcześniej dodane wpisy usuń z kalendarza, żeby się nie dublowały.</p></details>';
     }
     h += '<div class="acts">' +
-      (days.length ? '<button type="button" class="btn" id="icsBtn">📅 Dodaj do kalendarza</button>' : "") +
-      '<button type="button" class="btn ghost" id="shareBtn">↗ Udostępnij</button></div>';
+      (days.length ? '<button type="button" class="btn" id="icsBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/></svg>Przypomnij</button>' : "") +
+      '<button type="button" class="btn ghost" id="shareBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v5a2.500 2.500 0 0 0 2.500 2.500h9A2.500 2.500 0 0 0 19 18v-5"/></svg>Wyślij</button></div>';
     if (days.length) {
       var P2 = przyp(), nSel = FR.filter(function (f) { return fr[f.k] && P2.fr[f.k] !== false; }).length;
-      h += '<p class="muted small center" id="remHint">' + (!nSel ? "Zaznacz w „Ustaw przypomnienie” co najmniej jeden rodzaj odpadów." :
+      h += '<p class="muted small center" id="remHint">' + (!nSel ? "Zaznacz w „Kiedy przypomnieć?” co najmniej jeden rodzaj odpadów." :
         P2.kiedy ? "Przypomnienie: " + kiedyText(P2.kiedy).replace("Dwa razy: ", "dwa razy – ").toLowerCase() + "." : "Terminy trafią do kalendarza bez przypomnienia.") + "</p>";
     }
 
-    h += '<div class="card"><h2 class="h2">Najbliższe terminy</h2>';
+    h += KAFLE + '<div class="card"><h2 class="h2">Najbliższe terminy</h2>';
     var shown = showAll ? days : days.slice(0, 6), lastM = -1;
     h += '<ul class="days">';
     shown.forEach(function (d) {
@@ -589,6 +590,7 @@
     [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) {
       b.onclick = function () { var v = b.getAttribute("data-v"); if (v === VIEW) { goTop(); return; } setView(v); push(); };
     });
+    $("startWyb").addEventListener("click", function (ev) { var b = ev.target.closest("[data-start]"); if (!b) return; setGmina(b.getAttribute("data-start") || null); setView("t"); push(); });
     $("startGo").onclick = function () { setView("t"); push(); };
     $("polecBtn").onclick = polec;
     $("polecWa").href = "https://wa.me/?text=" + encodeURIComponent(polecTxt());
