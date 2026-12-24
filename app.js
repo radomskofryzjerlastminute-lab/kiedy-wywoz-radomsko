@@ -267,7 +267,7 @@
     var d0 = Object.keys(byDay).sort()[0];
     box.innerHTML = '<p class="muted small">📍 ' + esc(cur.n) + " · " + esc(GM.n) + "</p>" +
       (d0 ? '<p class="sm-k"><b>' + whenLabel(d0, t) + "</b>" + longDate(d0) + "</p>" + '<ul class="chips">' + byDay[d0].map(function (f) { return chip(f); }).join("") + "</ul>" : "<p>Brak kolejnych terminów w harmonogramie.</p>");
-    box.hidden = false; go.hidden = false; $("startWyb").hidden = true; document.querySelector("#vStart .dymek").textContent = "Pilnuję terminów!"; go.textContent = "Wszystkie terminy";
+    box.hidden = false; go.hidden = false; $("startWyb").hidden = true; document.querySelector("#vStart minutek-okno").setAttribute("tekst", "Pilnuję terminów! O co zapytasz?"); go.textContent = "Wszystkie terminy";
   }
   function goTop() { window.scrollTo(0, 0); }
 

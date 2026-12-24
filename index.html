@@ -31,17 +31,13 @@
       <h1>Kiedy wywóz?</h1>
       <p class="sub">Radomsko i 15 gmin</p>
     </div>
-    <a class="kotek" href="https://aplikacje.radomskolastminute.pl/#minutek" aria-label="Zapytaj Minutka" title="Zapytaj Minutka" style="flex:none;display:block;width:48px;height:48px;padding:0;margin:0 0 0 auto;background:none;border-radius:50%"><img src="kotek.webp" width="48" height="48" alt="" style="display:block;width:48px;height:48px;border-radius:50%"></a>
   </div>
 </header>
 
 <main id="app">
 <div class="view" id="vStart" hidden>
   <section class="card welcome">
-    <div class="powitanie">
-      <button class="minutek" type="button" aria-label="Kotek Minutek – dotknij, podskoczy" onclick="var m=this;m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button>
-      <p class="dymek">Gdzie mieszkasz?<br>Sprawdzę, kiedy wywóz.</p>
-    </div>
+    <minutek-okno tekst="Gdzie mieszkasz? Sprawdzę, kiedy wywóz." pole="Zapytaj…" pytania="Śmieci Reymonta 12|Kiedy bio?|Kiedy gabaryty?" kolor="#14532d" tlo="#e4f3e8"><a href="https://aplikacje.radomskolastminute.pl/#minutek">Zapytaj Minutka</a></minutek-okno>
     <div id="startMoj" class="startMoj" hidden></div>
     <div class="dwaK" id="startWyb"><button type="button" data-start="radomsko"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 20h12v24H4z" fill="#8fb4d9"/><path d="M18 7h13v37H18z" fill="#4f7fb5"/><path d="M33 16h11v28H33z" fill="#a9c7e6"/><path d="M21 12h3v3h-3zM26 12h3v3h-3zM21 19h3v3h-3zM26 19h3v3h-3zM21 26h3v3h-3zM26 26h3v3h-3zM7 25h2.500v3H7zM11 25h2.500v3H11zM7 32h2.500v3H7zM11 32h2.500v3H11zM36 21h2v3h-2zM40 21h2v3h-2zM36 28h2v3h-2zM40 28h2v3h-2z" fill="#fff3b8"/></svg><b>Radomsko</b></button><button type="button" data-start=""><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7 5 23v20h38V23z" fill="#ffe0a8"/><path d="M2 24 24 5l22 19-3 4L24 12 5 28z" fill="#c2452d"/><path d="M19 28h10v15H19z" fill="#8a5a2b"/><path d="M9 28h6v6H9zM33 28h6v6h-6z" fill="#5fa9d6"/></svg><b>Inna gmina</b></button></div>
     <button type="button" class="btn wide" id="startGo">Sprawdź swoje terminy →</button>
@@ -194,7 +190,7 @@
 
 <script>/* film milknie po zmianie zakładki */document.addEventListener("click",function(){setTimeout(function(){var f=document.getElementById("film");if(f&&!f.offsetParent&&!f.paused)f.pause();},50);});</script>
 <script src="config.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=33"></script>
 <script>
 // ---- Wersja aplikacji ----
 // Po każdej zmianie podbij APP_VER tutaj ORAZ w pliku wersja.json (ta sama liczba).
@@ -306,5 +302,6 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script src="dodaj.js"></script>
+<script src="https://aplikacje.radomskolastminute.pl/minutek.js" defer></script>
 </body>
 </html>
