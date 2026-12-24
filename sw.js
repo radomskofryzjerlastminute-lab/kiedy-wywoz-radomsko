@@ -1,7 +1,7 @@
 // Service worker – pozwala zainstalować stronę na telefonie i działać bez internetu.
 // Po każdej zmianie plików podbij numer w CACHE.
-var CACHE = "smieci-v29";
-var FILES = ["./", "index.html", "style.css?v=29", "config.js?v=29", "app.js?v=29", "dane.json?v=29", "ikona.svg", "kawa-qr.png", "ikona-192.png", "manifest.webmanifest", "ikona-kafel.svg"];
+var CACHE = "smieci-v30";
+var FILES = ["./", "index.html", "style.css?v=30", "config.js?v=30", "app.js?v=30", "dane.json?v=30", "ikona.svg", "kawa-qr.png", "ikona-192.png", "manifest.webmanifest", "ikona-kafel.svg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

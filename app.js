@@ -272,6 +272,11 @@
   function goTop() { window.scrollTo(0, 0); }
 
   // ---- UI: wynik ----
+  /* gdy nie ma jeszcze nowych terminów: telefon do firmy i strona gminy */
+  function zrGm() {
+    var a = 'style="display:inline-flex;align-items:center;min-height:48px;padding:6px 16px;border-radius:12px;background:#fff;color:#14532d;font-weight:700;text-decoration:none"';
+    return '<p style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0">' + (GM.tel ? '<a ' + a + ' href="tel:+48' + esc(String(GM.tel).split(/[,;\/]/)[0].replace(/\D/g, "")) + '">Zadzwoń: ' + esc(GM.firma) + "</a>" : "") + (GM.zrodlo ? "<a " + a + ' target="_blank" rel="noopener" href="' + esc(GM.zrodlo) + '">Strona gminy</a>' : "") + "</p>";
+  }
   function render() {
     var box = $("wynik");
     if (!cur) {
@@ -299,8 +304,8 @@
 
     if (!days.length) {
       var byl27 = Object.keys(fr).some(function (f) { return fr[f].some(function (d) { return d > DATA.rok + "-12-31"; }); });
-      h += byl27 ? '<div class="card hero"><p class="hero-k">Ogłoszone terminy się skończyły</p><p>Nowe terminy dodamy, gdy tylko gmina je opublikuje.</p></div>' :
-        '<div class="card hero"><p class="hero-k">Harmonogram ' + DATA.rok + " się skończył</p><p>Nowy harmonogram na " + (DATA.rok + 1) + " dodamy, gdy tylko gmina go opublikuje.</p></div>";
+      h += byl27 ? '<div class="card hero"><p class="hero-k">Ogłoszone terminy się skończyły</p><p>Nowe terminy dodamy, gdy tylko gmina je opublikuje.</p>' + zrGm() + '</div>' :
+        '<div class="card hero"><p class="hero-k">Harmonogram ' + DATA.rok + " się skończył</p><p>Nowy harmonogram na " + (DATA.rok + 1) + " dodamy, gdy tylko gmina go opublikuje.</p>" + zrGm() + "</div>";
     } else {
       var d0 = days[0], n0 = diff(t, d0);
       h += '<div class="card hero">';
